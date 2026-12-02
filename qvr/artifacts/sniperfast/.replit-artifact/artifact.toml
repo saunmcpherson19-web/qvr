@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SniperFast"
+version = "1.0.0"
+id = "artifacts/sniperfast"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22058
+
+[services.development]
+run = "pnpm --filter @workspace/sniperfast run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sniperfast", "run", "build" ]
+publicDir = "artifacts/sniperfast/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22058"
+BASE_PATH = "/"

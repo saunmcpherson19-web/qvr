@@ -1,0 +1,17 @@
+# Ignore everything except sniperfast app
+lib/
+scripts/
+artifacts/api-server/
+artifacts/mockup-sandbox/
+.git/
+.gitignore
+node_modules/
+pnpm-workspace.yaml
+pnpm-lock.yaml
+tsconfig.base.json
+WITHDRAWAL_SETUP.md
+*.log
+*.bak
+*.yml
+tsconfig.json
+package-lock.json

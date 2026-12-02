@@ -1,0 +1,16 @@
+{
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "preinstall": "echo 'Installing workspace'",
+    "build": "echo 'Build skipped'",
+    "typecheck:libs": "echo 'Typecheck skipped'",
+    "typecheck": "echo 'Typecheck skipped'"
+  },
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.8.3",
+    "typescript": "~5.9.3"
+  }
+}

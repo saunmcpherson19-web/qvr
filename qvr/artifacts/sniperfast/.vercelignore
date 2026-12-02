@@ -1,0 +1,10 @@
+# Only keep what we need for sniperfast
+/artifacts/api-server
+/artifacts/mockup-sandbox
+../lib
+../scripts
+../pnpm-*
+../tsconfig.base.json
+../.npmrc
+*.log
+*.bak
