@@ -6,13 +6,9 @@ WORKDIR /usr/src/app
 
 # Copy package files
 COPY package*.json ./
-COPY pnpm-lock.yaml ./
-
-# Install pnpm globally (if not already included)
-RUN npm install -g pnpm
 
 # Install dependencies
-RUN pnpm install --prod
+RUN npm install --omit=dev
 
 # Copy app source
 COPY . .
