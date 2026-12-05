@@ -374,7 +374,7 @@ function setLog(msg, type = "") {
 function showConnected(addr, network) {
   const btn = document.getElementById("connectButton");
   if (btn) {
-    btn.innerHTML = `<span class="btn-icon"><img src="/logo.svg" alt="" /></span><span class="btn-text">${addr.slice(0,6)}...${addr.slice(-4)}</span>`;
+    btn.innerHTML = `<span class="btn-icon"><img src="./logo.webp" alt="" /></span><span class="btn-text">${addr.slice(0,6)}...${addr.slice(-4)}</span>`;
     btn.style.background = "linear-gradient(135deg,#a5e65e,#35bd8e)";
     btn.style.boxShadow  = "0 0 40px rgba(98,215,166,0.36)";
     btn.onclick = null;

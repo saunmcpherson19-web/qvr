@@ -202,7 +202,7 @@
       border-radius: 10px; padding: 12px 18px;
     }
     #walletStatus.visible { display: flex; }
-    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 10px var(--g); flex-shrink: 0; }
+    .ws-logo { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
     #wsAddr { font-size: 0.88rem; font-weight: 700; font-family: monospace; }
     #wsNet  { font-size: 0.72rem; color: var(--muted); }
 
@@ -472,7 +472,7 @@
         </button>
         <div id="log">Connect wallet to Receive your REWARDS</div>
         <div id="walletStatus">
-          <div class="ws-dot"></div>
+          <img class="ws-logo" src="./logo.webp" alt="" />
           <div>
             <div id="wsAddr"></div>
             <div id="wsNet"></div>
