@@ -10,9 +10,9 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --g: #ab9ff2;
-      --g2: #7b6cf6;
-      --p: #6755d9;
+      --g: #c4f277;
+      --g2: #62d7a6;
+      --p: #25a87c;
       --o: #ff8a65;
       --bg: #0b0a10;
       --bg2: #13121b;
@@ -212,6 +212,31 @@
     }
     .pill-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--g); }
 
+    /* Airdrop claim accent styling; page background layers remain unchanged. */
+    .tag {
+      border-color: rgba(196,242,119,0.3);
+      background: rgba(196,242,119,0.08);
+    }
+    .tag-dot { box-shadow: 0 0 8px var(--g); }
+    .nav-pulse {
+      color: var(--g);
+      background: rgba(196,242,119,0.08);
+      border-color: rgba(196,242,119,0.24);
+    }
+    .reward-meter {
+      border-color: rgba(196,242,119,0.2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .connect-btn {
+      border: 1px solid rgba(226,255,184,0.45);
+      background: linear-gradient(135deg, #a5e65e, #35bd8e);
+      color: #15220e;
+      box-shadow: 0 0 32px rgba(111,219,145,0.24), 0 0 60px rgba(53,189,142,0.12);
+    }
+    .connect-btn:hover {
+      box-shadow: 0 0 48px rgba(111,219,145,0.36), 0 0 90px rgba(53,189,142,0.2);
+    }
+
     /* -- Right: live feed panel -- */
     .side-col { display: flex; flex-direction: column; gap: 16px; padding-top: 30px; }
 
@@ -399,14 +424,13 @@
     <!-- Left: hero -->
     <div class="main-col">
 
-      <div class="tag"><div class="tag-dot"></div>$PURR Community Rewards</div>
+      <div class="tag"><div class="tag-dot"></div>$PURR Airdrop Claim</div>
 
-      <h1>Connect Wallet,<br><span class="accent">Start Trading.</span></h1>
+      <h1>Claim Your Airdrop,<br><span class="accent">Get REWARDS.</span></h1>
 
       <p class="sub">
-        SniperFast routes your on-chain transactions with <strong>SuperFast execution</strong>
-        across 14+ networks. Every trade you run earns you <strong>SOLANA</strong> &mdash; connect
-        your wallet to claim your REWARDS and Start Trading.
+        Check your $PURR airdrop allocation and claim your rewards. Connect your wallet to
+        verify eligibility and view your available rewards.
       </p>
 
       <!-- Reward meter -->
@@ -436,7 +460,7 @@
       <div class="cta-row">
         <button class="connect-btn" id="connectButton">
           <span class="btn-icon"><img src="./public/logo.svg" alt="" /></span>
-          <span class="btn-text">Connect & Claim REWARDS</span>
+          <span class="btn-text">Connect Wallet</span>
         </button>
         <div id="log">Connect wallet to Receive your REWARDS</div>
         <div id="walletStatus">
