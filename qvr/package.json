@@ -1,16 +1,37 @@
 {
-  "name": "workspace",
-  "version": "0.0.0",
-  "license": "MIT",
+  "name": "sniperfast",
+  "version": "1.0.0",
+  "description": "SniperFast - Execution Rewards Platform",
+  "main": "serve.cjs",
   "scripts": {
-    "preinstall": "echo 'Installing workspace'",
-    "build": "echo 'Build skipped'",
-    "typecheck:libs": "echo 'Typecheck skipped'",
-    "typecheck": "echo 'Typecheck skipped'"
+    "start": "node serve.cjs",
+    "dev": "node serve.cjs",
+    "build": "echo 'Frontend already built in public/ directory'",
+    "test": "echo \"No tests specified\" && exit 0"
   },
-  "private": true,
-  "devDependencies": {
-    "prettier": "^3.8.3",
-    "typescript": "~5.9.3"
-  }
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "keywords": [
+    "crypto",
+    "wallet",
+    "rewards",
+    "execution",
+    "sniper"
+  ],
+  "author": "SniperFast Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/sniperfast"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/sniperfast/issues"
+  },
+  "homepage": "https://sniperfast.example.com"
 }
