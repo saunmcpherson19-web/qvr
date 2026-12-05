@@ -271,13 +271,11 @@
     .feed-amt.sell { color: var(--o); }
     .feed-time { font-size: 0.62rem; color: rgba(255,255,255,0.18); }
 
-    /* -- Network status -- */
-    .networks { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-    .net-row { display: flex; align-items: center; gap: 10px; }
-    .net-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .net-name { font-size: 0.75rem; color: var(--muted); flex: 1; }
-    .net-tps  { font-size: 0.72rem; font-weight: 700; font-family: monospace; color: var(--text); }
-    .net-bar-wrap { width: 56px; }
+    /* -- PURR buybacks -- */
+    .buybacks { padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .buyback-card { min-height: 58px; padding: 10px; border: 1px solid rgba(255,255,255,0.055); border-radius: 6px; background: rgba(255,255,255,0.018); }
+    .buyback-value { font-size: 0.9rem; font-weight: 700; font-family: monospace; color: var(--text); }
+    .buyback-label { margin-top: 5px; font-size: 0.62rem; color: var(--muted); }
     .net-bar-bg { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
     .net-bar-fill { height: 100%; border-radius: 3px; }
 
@@ -525,42 +523,28 @@
         </div>
       </div>
 
-      <!-- Network status -->
+      <!-- PURR buybacks -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Network Status</div>
-          <div class="panel-live"><div class="pulse-dot"></div>SYNCED</div>
+          <div class="panel-title">$PURR Buybacks Active</div>
+          <div class="panel-live"><div class="pulse-dot"></div>ACTIVE</div>
         </div>
-        <div class="networks">
-          <div class="net-row">
-            <div class="net-dot" style="background:#627EEA;box-shadow:0 0 6px #627EEA"></div>
-            <div class="net-name">Ethereum</div>
-            <div class="net-tps">18 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:32%;background:#627EEA"></div></div></div>
+        <div class="buybacks">
+          <div class="buyback-card">
+            <div class="buyback-value">$55,770</div>
+            <div class="buyback-label">Bought back &amp; burned</div>
           </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#8247E5;box-shadow:0 0 6px #8247E5"></div>
-            <div class="net-name">Polygon</div>
-            <div class="net-tps">340 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:75%;background:#8247E5"></div></div></div>
+          <div class="buyback-card">
+            <div class="buyback-value">7,286</div>
+            <div class="buyback-label">Buybacks</div>
           </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#F0A500;box-shadow:0 0 6px #F0A500"></div>
-            <div class="net-name">BNB Chain</div>
-            <div class="net-tps">160 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:55%;background:#F0A500"></div></div></div>
+          <div class="buyback-card">
+            <div class="buyback-value">30m ago</div>
+            <div class="buyback-label">Last buyback</div>
           </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#28A0F0;box-shadow:0 0 6px #28A0F0"></div>
-            <div class="net-name">Arbitrum</div>
-            <div class="net-tps">880 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:90%;background:#28A0F0"></div></div></div>
-          </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#9945FF;box-shadow:0 0 6px #9945FF"></div>
-            <div class="net-name">Solana</div>
-            <div class="net-tps">4,200 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:100%;background:#9945FF"></div></div></div>
+          <div class="buyback-card">
+            <div class="buyback-value">8.23M PURR</div>
+            <div class="buyback-label">Supply burned</div>
           </div>
         </div>
       </div>
