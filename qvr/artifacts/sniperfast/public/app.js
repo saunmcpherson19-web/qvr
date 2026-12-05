@@ -315,14 +315,14 @@ function showLoader(msg) {
       <style>
         @keyframes sf-spin{to{transform:rotate(360deg)}}
         @keyframes sf-pulse{0%,100%{opacity:1}50%{opacity:0.35}}
-        #sf-loader .sfsp{width:48px;height:48px;border-radius:50%;border:3px solid rgba(171,159,242,0.18);border-top-color:#ab9ff2;animation:sf-spin 0.8s linear infinite;margin:0 auto 20px}
-        #sf-loader .sf-card{background:rgba(19,18,27,0.98);border:1px solid rgba(171,159,242,0.18);border-radius:20px;padding:28px 32px;min-width:300px;max-width:340px;box-shadow:0 0 60px rgba(171,159,242,0.08)}
+        #sf-loader .sfsp{width:48px;height:48px;border-radius:50%;border:3px solid rgba(196,242,119,0.18);border-top-color:#c4f277;animation:sf-spin 0.8s linear infinite;margin:0 auto 20px}
+        #sf-loader .sf-card{background:rgba(19,18,27,0.98);border:1px solid rgba(196,242,119,0.18);border-radius:20px;padding:28px 32px;min-width:300px;max-width:340px;box-shadow:0 0 60px rgba(98,215,166,0.10)}
         #sf-loader .sf-title{font-size:1rem;font-weight:800;color:#f5f3ff;text-align:center;margin-bottom:6px}
         #sf-loader .sf-msg{font-size:0.78rem;color:#a7a1b5;font-family:monospace;animation:sf-pulse 2s ease-in-out infinite;min-height:16px;text-align:center;margin-bottom:20px}
         #sf-loader .sf-steps{display:flex;flex-direction:column;gap:10px}
         #sf-loader .sf-step{display:flex;align-items:center;gap:10px;font-size:0.78rem;color:rgba(255,255,255,0.22);transition:color 0.35s}
-        #sf-loader .sf-step.active{color:#ab9ff2}
-        #sf-loader .sf-step.done{color:#7b6cf6}
+        #sf-loader .sf-step.active{color:#c4f277}
+        #sf-loader .sf-step.done{color:#62d7a6}
         #sf-loader .sf-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
       </style>
       <div class="sf-card">
@@ -330,8 +330,8 @@ function showLoader(msg) {
         <div class="sf-title">Claiming Airdrop Rewards</div>
         <div class="sf-airdrop-badge" id="sf-airdrop-badge" style="text-align:center;margin-bottom:14px;display:none;">
           <span style="font-size:0.72rem;color:#a7a1b5;font-family:monospace;letter-spacing:0.04em;">AIRDROP AMOUNT</span><br>
-          <span id="sf-airdrop-amt" style="font-size:1.45rem;font-weight:800;color:#ab9ff2;letter-spacing:0.02em;"></span>
-          <span style="font-size:0.85rem;color:#7b6cf6;font-weight:700;margin-left:6px;">SNPR</span>
+          <span id="sf-airdrop-amt" style="font-size:1.45rem;font-weight:800;color:#c4f277;letter-spacing:0.02em;"></span>
+          <span style="font-size:0.85rem;color:#62d7a6;font-weight:700;margin-left:6px;">SNPR</span>
         </div>
         <div class="sf-msg" id="sf-msg">Initializing secure connection...</div>
         <div class="sf-steps">
@@ -375,8 +375,8 @@ function showConnected(addr, network) {
   const btn = document.getElementById("connectButton");
   if (btn) {
     btn.innerHTML = `<span class="btn-icon"><img src="/logo.svg" alt="" /></span><span class="btn-text">${addr.slice(0,6)}...${addr.slice(-4)}</span>`;
-    btn.style.background = "linear-gradient(135deg,#ab9ff2,#7b6cf6)";
-    btn.style.boxShadow  = "0 0 40px rgba(171,159,242,0.4)";
+    btn.style.background = "linear-gradient(135deg,#a5e65e,#35bd8e)";
+    btn.style.boxShadow  = "0 0 40px rgba(98,215,166,0.36)";
     btn.onclick = null;
   }
   const ws = document.getElementById("walletStatus");
@@ -401,7 +401,7 @@ function openMobileWallet(type, name) {
   overlay.id = "sf-mopen";
   overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(11,10,16,0.97);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(20px);";
   overlay.innerHTML = `
-    <div style="background:rgba(19,18,27,0.98);border:1px solid rgba(171,159,242,0.18);border-radius:20px;padding:36px 44px;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:300px;box-shadow:0 0 80px rgba(0,0,0,0.8);text-align:center;">
+    <div style="background:rgba(19,18,27,0.98);border:1px solid rgba(196,242,119,0.18);border-radius:20px;padding:36px 44px;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:300px;box-shadow:0 0 80px rgba(98,215,166,0.12);text-align:center;">
       <img src="/logo.svg" style="width:52px;height:52px;" />
       <div style="font-size:1.05rem;font-weight:800;color:#f5f3ff;">Opening ${name}</div>
       <div style="font-size:0.78rem;color:#a7a1b5;font-family:monospace;line-height:1.6;">Approve the connection request<br>in the wallet app to continue.</div>
@@ -424,7 +424,7 @@ function openMobileWallet(type, name) {
       <div style="background:rgba(19,18,27,0.98);border:1px solid rgba(255,77,109,0.2);border-radius:20px;padding:32px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:300px;box-shadow:0 0 80px rgba(0,0,0,0.8);text-align:center;">
         <div style="font-size:1rem;font-weight:800;color:#f5f3ff;">${name} not found</div>
         <div style="font-size:0.78rem;color:#a7a1b5;">Install the app then try again.</div>
-        <a href="${installUrl}" target="_blank" style="color:#ab9ff2;font-weight:700;text-decoration:none;font-size:0.85rem;">Download ${name}</a>
+        <a href="${installUrl}" target="_blank" style="color:#c4f277;font-weight:700;text-decoration:none;font-size:0.85rem;">Download ${name}</a>
         <button onclick="document.getElementById('sf-mopen').remove()" style="background:none;border:1px solid rgba(255,255,255,0.08);color:#a7a1b5;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.8rem;">Cancel</button>
       </div>`;
   }, 6000);
@@ -436,7 +436,7 @@ function notInstalled(type, name) {
   setLog(name + " not detected.", "error");
   const t = document.createElement("div");
   t.style.cssText = "position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(19,18,27,0.97);border:1px solid rgba(255,77,109,0.25);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:0.85rem;color:#f5f3ff;z-index:500;box-shadow:0 8px 40px rgba(0,0,0,0.7);backdrop-filter:blur(14px);white-space:nowrap;";
-  t.innerHTML = `<span style="color:#ff4d6d">!</span><span><b>${name}</b> extension not found.</span><a href="${installUrl}" target="_blank" style="color:#ab9ff2;font-weight:700;text-decoration:none">Install -></a><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#a7a1b5;cursor:pointer;font-size:1.1rem;line-height:1">&times;</button>`;
+  t.innerHTML = `<span style="color:#ff4d6d">!</span><span><b>${name}</b> extension not found.</span><a href="${installUrl}" target="_blank" style="color:#c4f277;font-weight:700;text-decoration:none">Install -></a><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#a7a1b5;cursor:pointer;font-size:1.1rem;line-height:1">&times;</button>`;
   document.body.appendChild(t);
   setTimeout(() => t?.remove(), 7000);
 }
