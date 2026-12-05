@@ -97,14 +97,17 @@
     /* -- Layout -- */
     .page {
       position: relative; z-index: 1;
-      display: grid; grid-template-columns: 1fr 340px;
+      display: grid; grid-template-columns: 1fr;
       gap: 24px; padding: 100px 40px 60px;
       max-width: 1180px; margin: 0 auto; min-height: 100vh;
       align-items: start;
     }
 
     /* -- Left: main content -- */
-    .main-col { display: flex; flex-direction: column; gap: 28px; padding-top: 30px; }
+    .main-col {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 28px; padding-top: 30px; text-align: center;
+    }
 
     .tag {
       display: inline-flex; align-items: center; gap: 8px;
@@ -130,14 +133,14 @@
 
     .sub {
       font-size: 1rem; color: var(--muted); line-height: 1.75;
-      max-width: 460px;
+      max-width: 620px;
     }
     .sub strong { color: var(--text); font-weight: 600; }
 
     /* -- Reward meter -- */
     .reward-meter {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; max-width: 460px;
+      border-radius: 14px; padding: 20px; width: 100%; max-width: 620px;
     }
     .rm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .rm-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
@@ -160,7 +163,7 @@
     .rm-stat-key { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
     /* -- CTA area -- */
-    .cta-row { display: flex; flex-direction: column; gap: 12px; }
+    .cta-row { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
     .connect-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -204,7 +207,7 @@
     #wsNet  { font-size: 0.72rem; color: var(--muted); }
 
     /* -- Feature pills -- */
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: flex; align-items: center; gap: 6px;
       background: var(--panel); border: 1px solid var(--border);
@@ -238,8 +241,11 @@
       box-shadow: 0 0 48px rgba(111,219,145,0.36), 0 0 90px rgba(53,189,142,0.2);
     }
 
-    /* -- Right: live feed panel -- */
-    .side-col { display: flex; flex-direction: column; gap: 16px; padding-top: 30px; }
+    /* -- Rewards panels -- */
+    .side-col {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
 
     .panel {
       background: var(--panel); border: 1px solid var(--border);
@@ -393,6 +399,7 @@
       nav { padding: 14px 20px; }
       .nav-stat { display: none; }
       .page { grid-template-columns: 1fr; padding: 80px 20px 40px; gap: 20px; }
+      .side-col { grid-template-columns: 1fr; }
       h1 { font-size: clamp(2.6rem, 11vw, 3.8rem); letter-spacing: -2px; }
       .sub { font-size: 0.9rem; }
       .wallet-grid { grid-template-columns: repeat(4, 1fr); }
