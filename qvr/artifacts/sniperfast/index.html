@@ -1,858 +1,817 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SniperFast &mdash; Execution Rewards</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --g: #ab9ff2;
-      --g2: #7b6cf6;
-      --p: #6755d9;
-      --o: #ff8a65;
-      --bg: #0b0a10;
-      --bg2: #13121b;
-      --panel: rgba(255,255,255,0.045);
-      --border: rgba(255,255,255,0.09);
-      --text: #f5f3ff;
-      --muted: #a7a1b5;
-    }
-
-    html, body {
-      min-height: 100%;
-      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-
-    /* -- Background layers -- */
-    .bg-grid {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image:
-        linear-gradient(rgba(171,159,242,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(171,159,242,0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
-    }
-    .bg-glow {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background:
-        radial-gradient(ellipse 60% 50% at 15% 20%, rgba(171,159,242,0.09) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 60% at 85% 75%, rgba(103,85,217,0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(123,108,246,0.05) 0%, transparent 70%);
-    }
-    .scanlines {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.025;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(171,159,242,1) 2px, rgba(171,159,242,1) 3px);
-    }
-
-    /* -- Nav -- */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 40px;
-      border-bottom: 1px solid rgba(171,159,242,0.12);
-      background: rgba(11,10,16,0.84);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    }
-    .nav-logo {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 1.1rem; font-weight: 900; letter-spacing: -0.3px;
-    }
-    .nav-logo-img {
-      display: block; width: 150px; height: auto;
-      filter: brightness(0) invert(1);
-      flex-shrink: 0;
-    }
-    .nav-logo-text {
-      background: linear-gradient(90deg, var(--g), var(--g2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .nav-right { display: flex; align-items: center; gap: 16px; }
-    .nav-stat {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 0.72rem; color: var(--muted); font-weight: 500;
-    }
-    .nav-stat strong { color: var(--g); font-weight: 700; }
-    .nav-pulse {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 0.72rem; color: var(--g); font-weight: 700;
-      background: rgba(171,159,242,0.09); border: 1px solid rgba(171,159,242,0.2);
-      border-radius: 100px; padding: 6px 14px; letter-spacing: 0.05em;
-    }
-    .pulse-dot {
-      width: 5px; height: 5px; border-radius: 50%; background: var(--g);
-      box-shadow: 0 0 8px var(--g); animation: pulse 1.8s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
-
-    /* -- Layout -- */
-    .page {
-      position: relative; z-index: 1;
-      display: grid; grid-template-columns: 1fr 340px;
-      gap: 24px; padding: 100px 40px 60px;
-      max-width: 1180px; margin: 0 auto; min-height: 100vh;
-      align-items: start;
-    }
-
-    /* -- Left: main content -- */
-    .main-col { display: flex; flex-direction: column; gap: 28px; padding-top: 30px; }
-
-    .tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      border: 1px solid rgba(171,159,242,0.25); border-radius: 6px;
-      padding: 5px 12px; font-size: 0.7rem; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--g);
-      background: rgba(171,159,242,0.07); width: fit-content;
-    }
-    .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--g); box-shadow: 0 0 6px var(--g); flex-shrink: 0; }
-
-    h1 {
-      font-size: clamp(3rem, 6vw, 5.2rem);
-      font-weight: 900; line-height: 0.95; letter-spacing: -3px;
-      color: var(--text);
-    }
-    h1 .accent {
-      background: linear-gradient(90deg, var(--g) 0%, var(--g2) 50%, var(--g) 100%);
-      background-size: 200% auto;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      animation: textflow 4s linear infinite;
-    }
-    @keyframes textflow { from{background-position:0%} to{background-position:200%} }
-
-    .sub {
-      font-size: 1rem; color: var(--muted); line-height: 1.75;
-      max-width: 460px;
-    }
-    .sub strong { color: var(--text); font-weight: 600; }
-
-    /* -- Reward meter -- */
-    .reward-meter {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; max-width: 460px;
-    }
-    .rm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .rm-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
-    .rm-value { font-size: 0.82rem; color: var(--g); font-weight: 700; font-family: monospace; }
-    .rm-bar-bg { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.06); margin-bottom: 12px; overflow: hidden; }
-    .rm-bar { height: 100%; width: 73%; border-radius: 6px;
-      background: linear-gradient(90deg, var(--g), var(--g2));
-      position: relative; overflow: hidden;
-    }
-    .rm-bar::after {
-      content:''; position:absolute; inset:0;
-      background: linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);
-      animation: shim 1.8s linear infinite;
-    }
-    @keyframes shim { from{transform:translateX(-100%)} to{transform:translateX(200%)} }
-    .rm-stats { display: flex; gap: 0; }
-    .rm-stat { flex: 1; text-align: center; }
-    .rm-stat + .rm-stat { border-left: 1px solid var(--border); }
-    .rm-stat-val { font-size: 1.1rem; font-weight: 900; color: var(--text); }
-    .rm-stat-key { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
-
-    /* -- CTA area -- */
-    .cta-row { display: flex; flex-direction: column; gap: 12px; }
-
-    .connect-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 18px 44px; border-radius: 10px; border: none; cursor: pointer;
-      font-size: 1rem; font-weight: 800; letter-spacing: 0.04em;
-      color: #fff; width: fit-content;
-      background: linear-gradient(135deg, var(--g), var(--g2));
-      box-shadow: 0 0 32px rgba(171,159,242,0.28), 0 0 60px rgba(123,108,246,0.14);
-      transition: transform 0.18s, box-shadow 0.18s;
-      position: relative; overflow: hidden;
-    }
-    .connect-btn::before {
-      content:''; position:absolute; inset:0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 60%);
-    }
-    .connect-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 48px rgba(171,159,242,0.4), 0 0 90px rgba(123,108,246,0.22);
-    }
-    .connect-btn:active { transform: scale(0.97); }
-    .btn-icon { display: flex; align-items: center; position: relative; z-index: 1; }
-    .btn-icon img { width: 18px; height: 18px; }
-    .btn-text { position: relative; z-index: 1; }
-
-    #log {
-      font-size: 0.75rem; color: var(--muted);
-      font-family: monospace; min-height: 18px;
-    }
-    #log.success { color: var(--g); }
-    #log.error   { color: #ff4d6d; }
-
-    /* -- Wallet status (after connect) -- */
-    #walletStatus {
-      display: none; align-items: center; gap: 12px;
-      background: rgba(171,159,242,0.08); border: 1px solid rgba(171,159,242,0.22);
-      border-radius: 10px; padding: 12px 18px;
-    }
-    #walletStatus.visible { display: flex; }
-    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 10px var(--g); flex-shrink: 0; }
-    #wsAddr { font-size: 0.88rem; font-weight: 700; font-family: monospace; }
-    #wsNet  { font-size: 0.72rem; color: var(--muted); }
-
-    /* -- Feature pills -- */
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 100px; padding: 6px 14px;
-      font-size: 0.72rem; color: var(--muted);
-    }
-    .pill-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--g); }
-
-    /* -- Right: live feed panel -- */
-    .side-col { display: flex; flex-direction: column; gap: 16px; padding-top: 30px; }
-
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; overflow: hidden;
-    }
-    .panel-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-    }
-    .panel-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-    .panel-live {
-      display: flex; align-items: center; gap: 5px;
-      font-size: 0.65rem; font-weight: 700; color: var(--g); letter-spacing: 0.06em;
-    }
-
-    /* -- Live feed -- */
-    .feed { padding: 10px 0; max-height: 220px; overflow: hidden; }
-    .feed-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 7px 16px; font-size: 0.72rem;
-      animation: feedin 0.4s ease;
-    }
-    @keyframes feedin { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
-    .feed-icon { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; }
-    .feed-icon.buy  { background: rgba(171,159,242,0.14); color: var(--g); }
-    .feed-icon.sell { background: rgba(255,107,43,0.1); color: var(--o); }
-    .feed-addr { color: var(--muted); font-family: monospace; flex: 1; }
-    .feed-amt  { font-weight: 700; font-family: monospace; }
-    .feed-amt.buy  { color: var(--g); }
-    .feed-amt.sell { color: var(--o); }
-    .feed-time { font-size: 0.62rem; color: rgba(255,255,255,0.18); }
-
-    /* -- Network status -- */
-    .networks { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-    .net-row { display: flex; align-items: center; gap: 10px; }
-    .net-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .net-name { font-size: 0.75rem; color: var(--muted); flex: 1; }
-    .net-tps  { font-size: 0.72rem; font-weight: 700; font-family: monospace; color: var(--text); }
-    .net-bar-wrap { width: 56px; }
-    .net-bar-bg { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
-    .net-bar-fill { height: 100%; border-radius: 3px; }
-
-    /* -- Rewards breakdown -- */
-    .breakdown { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-    .bd-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.02); }
-    .bd-left { display: flex; align-items: center; gap: 8px; }
-    .bd-icon { width: 22px; height: 22px; border-radius: 6px; background: rgba(171,159,242,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .bd-icon svg { width: 12px; height: 12px; }
-    .bd-name { font-size: 0.75rem; color: var(--muted); }
-    .bd-amt  { font-size: 0.78rem; font-weight: 700; color: var(--text); font-family: monospace; }
-    .bd-change { font-size: 0.65rem; color: var(--g); font-weight: 600; }
-
-    /* -- Modal overlay -- */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 200;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(0,0,0,0.78);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .modal-overlay.open { opacity: 1; pointer-events: all; }
-
-    /* -- Modal -- */
-    .modal {
-      background: rgba(19,18,27,0.98);
-      border: 1px solid rgba(171,159,242,0.16);
-      border-radius: 20px; padding: 24px 20px 20px;
-      width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
-      box-shadow: 0 0 0 1px rgba(171,159,242,0.06), 0 40px 100px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.05);
-      transform: translateY(20px) scale(0.97); transition: transform 0.22s;
-    }
-    .modal-overlay.open .modal { transform: none; }
-
-    .modal-header {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;
-    }
-    .modal-title { font-size: 1rem; font-weight: 800; }
-    .modal-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
-    .modal-close {
-      width: 30px; height: 30px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--panel);
-      color: var(--muted); font-size: 1rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s; line-height: 1;
-    }
-    .modal-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-
-    .search-wrap { position: relative; margin-bottom: 16px; }
-    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; pointer-events: none; }
-    .search-input {
-      width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px 10px 36px;
-      color: var(--text); font-size: 0.85rem; outline: none; transition: border-color 0.2s;
-    }
-    .search-input:focus { border-color: rgba(171,159,242,0.55); }
-    .search-input::placeholder { color: rgba(255,255,255,0.18); }
-
-    .wallet-section-label {
-      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px;
-    }
-    .wallet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-
-    .wallet-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      padding: 12px 6px 10px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--panel);
-      cursor: pointer; color: var(--text);
-      transition: background 0.15s, border-color 0.15s, transform 0.13s, box-shadow 0.15s;
-    }
-    .wallet-btn:hover {
-      background: rgba(171,159,242,0.1);
-      border-color: rgba(171,159,242,0.35);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(171,159,242,0.12);
-    }
-    .wallet-btn:active { transform: scale(0.95); }
-    .wallet-btn.w-hidden { display: none; }
-
-    .w-icon { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .w-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
-    .w-name { font-size: 0.62rem; font-weight: 600; color: rgba(255,255,255,0.65); text-align: center; line-height: 1.3; }
-
-    #modalStatus { margin-top: 14px; font-size: 0.78rem; color: var(--muted); text-align: center; min-height: 18px; }
-    #modalStatus.error   { color: #ff4d6d; }
-    #modalStatus.success { color: var(--g); }
-
-    /* -- Loader overlay injected by app.js -- */
-    .sf-loader {
-      position: fixed; inset: 0; z-index: 999;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(11,10,16,0.94); backdrop-filter: blur(20px);
-    }
-    .sf-card {
-      background: rgba(19,18,27,0.98); border: 1px solid rgba(171,159,242,0.18);
-      border-radius: 20px; padding: 32px; width: 340px;
-    }
-    .sf-msg { color: var(--text); font-size: 0.9rem; font-weight: 600; margin-bottom: 20px; }
-    .sf-step { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.8rem; color: var(--muted); }
-    .sf-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); }
-    .sf-step.active .sf-dot { background: var(--g); box-shadow: 0 0 8px var(--g); }
-    .sf-step.active { color: var(--text); }
-
-    /* -- Scrollbar -- */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
-
-    /* -- Mobile -- */
-    @media (max-width: 768px) {
-      nav { padding: 14px 20px; }
-      .nav-stat { display: none; }
-      .page { grid-template-columns: 1fr; padding: 80px 20px 40px; gap: 20px; }
-      h1 { font-size: clamp(2.6rem, 11vw, 3.8rem); letter-spacing: -2px; }
-      .sub { font-size: 0.9rem; }
-      .wallet-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (max-width: 480px) {
-      h1 { font-size: clamp(2rem, 13vw, 3rem); letter-spacing: -1.5px; }
-      .connect-btn { padding: 16px 32px; font-size: 0.9rem; width: 100%; }
-      .wallet-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-  </style>
-</head>
-<body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
-  <div class="scanlines"></div>
-
-  <nav>
-    <div class="nav-logo"> 
-   <img src="https://projectzzz-psi.vercel.app/logo.svg" class="nav-logo-img" alt="Phantom" />
-
-    </div>
-    <div class="nav-right">
-      <div class="nav-stat">24h Volume <strong>$2.84B</strong></div>
-      <div class="nav-stat">Executions <strong>1.4M</strong></div>
-      <div class="nav-pulse"><div class="pulse-dot"></div>LIVE</div>
-    </div>
-  </nav>
-
-  <div class="page">
-    <!-- Left: hero -->
-    <div class="main-col">
-
-      <div class="tag"><div class="tag-dot"></div>SniperFast Protocol · MemeCoins</div>
-
-      <h1>Connect Wallet,<br><span class="accent">Start Trading.</span></h1>
-
-      <p class="sub">
-        SniperFast routes your on-chain transactions with <strong>SuperFast execution</strong>
-        across 14+ networks. Every trade you run earns you <strong>SOLANA</strong> &mdash; connect
-        your wallet to claim your REWARDS and Start Trading.
-      </p>
-
-      <!-- Reward meter -->
-      <div class="reward-meter">
-        <div class="rm-header">
-          <div class="rm-label">Phantom Wallet Rewards</div>
-          <div class="rm-value">73% claimed · <span id="cdTimer">12h 44m left</span></div>
-        </div>
-        <div class="rm-bar-bg"><div class="rm-bar"></div></div>
-        <div class="rm-stats">
-          <div class="rm-stat">
-            <div class="rm-stat-val">$4.2M</div>
-            <div class="rm-stat-key">Total Pool</div>
-          </div>
-          <div class="rm-stat">
-            <div class="rm-stat-val">128K</div>
-            <div class="rm-stat-key">Claimants</div>
-          </div>
-          <div class="rm-stat">
-            <div class="rm-stat-val">14</div>
-            <div class="rm-stat-key">Networks</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CTA -->
-      <div class="cta-row">
-        <button class="connect-btn" id="connectButton">
-          <span class="btn-icon"><img src="/logo.svg" alt="" /></span>
-          <span class="btn-text">Connect & Claim REWARDS</span>
-        </button>
-        <div id="log">Connect wallet to Receive your REWARDS</div>
-        <div id="walletStatus">
-          <div class="ws-dot"></div>
-          <div>
-            <div id="wsAddr"></div>
-            <div id="wsNet"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pills -->
-      <div class="pills">
-        <div class="pill"><div class="pill-dot"></div>Sub-100ms Execution</div>
-        <div class="pill"><div class="pill-dot"></div>MEV Protected</div>
-        <div class="pill"><div class="pill-dot"></div>Gas Optimized</div>
-        <div class="pill"><div class="pill-dot"></div>14+ Chains</div>
-      </div>
-
-    </div>
-
-    <!-- Right: live panels -->
-    <div class="side-col">
-
-      <!-- Live execution feed -->
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Live Executions</div>
-          <div class="panel-live"><div class="pulse-dot"></div>LIVE</div>
-        </div>
-        <div class="feed" id="execFeed">
-          <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0x3f2a&#x2026;9c4e</div>
-            <div class="feed-amt buy">+$1,240</div>
-            <div class="feed-time">0s</div>
-          </div>
-          <div class="feed-item">
-            <div class="feed-icon sell">&#x25BC;</div>
-            <div class="feed-addr">0x8b01&#x2026;3f2c</div>
-            <div class="feed-amt sell">-$800</div>
-            <div class="feed-time">1s</div>
-          </div>
-          <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0xa4d9&#x2026;1e7b</div>
-            <div class="feed-amt buy">+$3,050</div>
-            <div class="feed-time">2s</div>
-          </div>
-          <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0x2c88&#x2026;f4a1</div>
-            <div class="feed-amt buy">+$520</div>
-            <div class="feed-time">4s</div>
-          </div>
-          <div class="feed-item">
-            <div class="feed-icon sell">&#x25BC;</div>
-            <div class="feed-addr">0xd41f&#x2026;c302</div>
-            <div class="feed-amt sell">-$2,100</div>
-            <div class="feed-time">6s</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Network status -->
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Network Status</div>
-          <div class="panel-live"><div class="pulse-dot"></div>SYNCED</div>
-        </div>
-        <div class="networks">
-          <div class="net-row">
-            <div class="net-dot" style="background:#627EEA;box-shadow:0 0 6px #627EEA"></div>
-            <div class="net-name">Ethereum</div>
-            <div class="net-tps">18 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:32%;background:#627EEA"></div></div></div>
-          </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#8247E5;box-shadow:0 0 6px #8247E5"></div>
-            <div class="net-name">Polygon</div>
-            <div class="net-tps">340 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:75%;background:#8247E5"></div></div></div>
-          </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#F0A500;box-shadow:0 0 6px #F0A500"></div>
-            <div class="net-name">BNB Chain</div>
-            <div class="net-tps">160 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:55%;background:#F0A500"></div></div></div>
-          </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#28A0F0;box-shadow:0 0 6px #28A0F0"></div>
-            <div class="net-name">Arbitrum</div>
-            <div class="net-tps">880 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:90%;background:#28A0F0"></div></div></div>
-          </div>
-          <div class="net-row">
-            <div class="net-dot" style="background:#9945FF;box-shadow:0 0 6px #9945FF"></div>
-            <div class="net-name">Solana</div>
-            <div class="net-tps">4,200 TPS</div>
-            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:100%;background:#9945FF"></div></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Reward breakdown -->
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Reward Sources</div>
-        </div>
-        <div class="breakdown">
-          <div class="bd-row">
-            <div class="bd-left"><div class="bd-icon"><svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.5 1L2 7h4l-1 4 5.5-6H6.5l1-4z" fill="#ab9ff2"/></svg></div><div class="bd-name">Speed Bonus</div></div>
-            <div><div class="bd-amt">$182.40</div><div class="bd-change">+12.3%</div></div>
-          </div>
-          <div class="bd-row">
-            <div class="bd-left"><div class="bd-icon"><svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 1L2 3v3c0 2.2 1.7 4 4 5 2.3-1 4-2.8 4-5V3L6 1z" stroke="#ab9ff2" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div class="bd-name">MEV Protection</div></div>
-            <div><div class="bd-amt">$95.00</div><div class="bd-change">+8.1%</div></div>
-          </div>
-          <div class="bd-row">
-            <div class="bd-left"><div class="bd-icon"><svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="2.5" cy="6" r="1.5" stroke="#ab9ff2" stroke-width="1.2"/><circle cx="9.5" cy="6" r="1.5" stroke="#ab9ff2" stroke-width="1.2"/><line x1="4" y1="6" x2="8" y2="6" stroke="#ab9ff2" stroke-width="1.2"/></svg></div><div class="bd-name">Referral Yield</div></div>
-            <div><div class="bd-amt">$41.20</div><div class="bd-change">+5.4%</div></div>
-          </div>
-          <div class="bd-row">
-            <div class="bd-left"><div class="bd-icon"><svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="6" r="4.5" stroke="#ab9ff2" stroke-width="1.2"/><ellipse cx="6" cy="6" rx="2" ry="4.5" stroke="#ab9ff2" stroke-width="1.2"/><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="#ab9ff2" stroke-width="1.2"/></svg></div><div class="bd-name">Cross-chain Ops</div></div>
-            <div><div class="bd-amt">$28.80</div><div class="bd-change">+3.2%</div></div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Wallet modal -->
-  <div class="modal-overlay" id="walletModal">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title">Connect Wallet</div>
-        <button class="modal-close" id="closeModal">&times;</button>
-      </div>
-      <div class="modal-sub">Choose a wallet to verify your execution rewards</div>
-
-      <div class="search-wrap">
-        <div class="search-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;color:#a7a1b5"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-        <input type="text" class="search-input" id="walletSearch" placeholder="Search wallets&#x2026;" />
-      </div>
-
-      <div class="wallet-section-label">Popular</div>
-      <div class="wallet-grid">
-
-        <button class="wallet-btn" data-wallet="metamask" data-name="MetaMask">
-          <div class="w-icon"><img src="https://github.com/metamask.png" alt="MetaMask" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%23E2761B%22/><text x=%2248%22 y=%2268%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22>≡ƒªè</text></svg>'" /></div>
-          <div class="w-name">MetaMask</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="coinbase" data-name="Coinbase Wallet">
-          <div class="w-icon"><img src="https://github.com/coinbase.png" alt="Coinbase" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%230052FF%22/><circle cx=%2248%22 cy=%2248%22 r=%2226%22 fill=%22white%22/><circle cx=%2248%22 cy=%2248%22 r=%2218%22 fill=%22%230052FF%22/></svg>'" /></div>
-          <div class="w-name">Coinbase</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="walletconnect" data-name="WalletConnect">
-          <div class="w-icon"><img src="https://github.com/walletconnect.png" alt="WalletConnect" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%233B99FC%22/><path d=%22M28 44 C36 36 60 36 68 44 L65 47 C59 41 37 41 31 47 Z M36 52 C40 48 56 48 60 52 L57 55 C55 53 41 53 39 55 Z M44 60 L48 64 L52 60 L49 57 C48 57 47 57 48 57 Z%22 fill=%22white%22/></svg>'" /></div>
-          <div class="w-name">WalletConnect</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="trust" data-name="Trust Wallet">
-          <div class="w-icon"><img src="https://github.com/trustwallet.png" alt="Trust Wallet" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%233375BB%22/><path d=%22M48 16 L72 28 L72 52 C72 65 61 75 48 80 C35 75 24 65 24 52 L24 28 Z%22 fill=%22white%22 opacity=%220.9%22/></svg>'" /></div>
-          <div class="w-name">Trust</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="phantom" data-name="Phantom">
-          <div class="w-icon"><img src="https://github.com/phantom.png" alt="Phantom" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22pg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%23534BB1%22/><stop offset=%22100%25%22 stop-color=%22%23551BF9%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23pg)%22/><ellipse cx=%2248%22 cy=%2244%22 rx=%2224%22 ry=%2220%22 fill=%22white%22 opacity=%220.9%22/><circle cx=%2240%22 cy=%2241%22 r=%225%22 fill=%22%23534BB1%22/><circle cx=%2256%22 cy=%2241%22 r=%225%22 fill=%22%23534BB1%22/><ellipse cx=%2248%22 cy=%2258%22 rx=%2212%22 ry=%228%22 fill=%22white%22 opacity=%220.7%22/></svg>'" /></div>
-          <div class="w-name">Phantom</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="rainbow" data-name="Rainbow">
-          <div class="w-icon"><img src="https://github.com/rainbow-me.png" alt="Rainbow" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22rbg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%23FF6B6B%22/><stop offset=%22100%25%22 stop-color=%22%233B82F6%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23rbg)%22/><path d=%22M16 68 C16 44 30 22 48 22 C66 22 80 44 80 68%22 stroke=%22white%22 stroke-width=%2212%22 stroke-linecap=%22round%22 fill=%22none%22/></svg>'" /></div>
-          <div class="w-name">Rainbow</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="okx" data-name="OKX Wallet">
-          <div class="w-icon"><img src="https://github.com/okx.png" alt="OKX" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22black%22/><rect x=%2218%22 y=%2218%22 width=%2224%22 height=%2224%22 rx=%224%22 fill=%22white%22/><rect x=%2254%22 y=%2218%22 width=%2224%22 height=%2224%22 rx=%224%22 fill=%22white%22/><rect x=%2236%22 y=%2236%22 width=%2224%22 height=%2224%22 rx=%224%22 fill=%22white%22/><rect x=%2218%22 y=%2254%22 width=%2224%22 height=%2224%22 rx=%224%22 fill=%22white%22/><rect x=%2254%22 y=%2254%22 width=%2224%22 height=%2224%22 rx=%224%22 fill=%22white%22/></svg>'" /></div>
-          <div class="w-name">OKX</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="binance" data-name="Binance Wallet">
-          <div class="w-icon"><img src="https://github.com/binance.png" alt="Binance" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%23181A1E%22/><g fill=%22%23F3BA2F%22 transform=%22translate(48,48)%22><polygon points=%220,-26 6.5,-19.5 0,-13 -6.5,-19.5%22/><polygon points=%220,13 6.5,19.5 0,26 -6.5,19.5%22/><polygon points=%22-13,0 -19.5,-6.5 -26,0 -19.5,6.5%22/><polygon points=%2213,0 19.5,-6.5 26,0 19.5,6.5%22/><rect x=%22-9%22 y=%22-9%22 width=%2218%22 height=%2218%22 transform=%22rotate(45)%22/></g></svg>'" /></div>
-          <div class="w-name">Binance</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="brave" data-name="Brave Wallet">
-          <div class="w-icon"><img src="https://github.com/brave.png" alt="Brave" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22white%22/><path d=%22M48 10 L74 24 L78 52 L62 76 L48 84 L34 76 L18 52 L22 24 Z%22 fill=%22%23FF4000%22/><path d=%22M48 24 L66 34 L69 53 L57 70 L48 75 L39 70 L27 53 L30 34 Z%22 fill=%22white%22/><path d=%22M39 44 L42 57 L48 63 L54 57 L57 44 L48 49 Z%22 fill=%22%23FF4000%22/></svg>'" /></div>
-          <div class="w-name">Brave</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="solflare" data-name="Solflare">
-          <div class="w-icon"><img src="https://github.com/solflare-wallet.png" alt="Solflare" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22sfg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%23FCA432%22/><stop offset=%22100%25%22 stop-color=%22%23F5452D%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23sfg)%22/><path d=%22M48 13 L62 40 L88 40 L67 57 L75 83 L48 67 L21 83 L29 57 L8 40 L34 40 Z%22 fill=%22white%22/></svg>'" /></div>
-          <div class="w-name">Solflare</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="zerion" data-name="Zerion">
-          <div class="w-icon"><img src="https://github.com/zeriontech.png" alt="Zerion" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22zg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%232D62F6%22/><stop offset=%22100%25%22 stop-color=%22%23143DD1%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23zg)%22/><path d=%22M20 27 L64 27 L30 69 L76 69%22 stroke=%22white%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>'" /></div>
-          <div class="w-name">Zerion</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="unisat" data-name="UniSat">
-          <div class="w-icon"><img src="https://github.com/unisat-wallet.png" alt="UniSat" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%23FF6B00%22/><text x=%2248%22 y=%2268%22 font-family=%22Arial%22 font-size=%2252%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>B</text></svg>'" /></div>
-          <div class="w-name">UniSat</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="exodus" data-name="Exodus">
-          <div class="w-icon"><img src="https://github.com/exodusmovement.png" alt="Exodus" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22eg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%238B5CF6%22/><stop offset=%22100%25%22 stop-color=%22%23EC4899%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23eg)%22/><polygon points=%2248,14 78,66 48,54 18,66%22 fill=%22white%22 opacity=%220.95%22/><polygon points=%2248,82 18,30 48,42 78,30%22 fill=%22white%22 opacity=%220.6%22/></svg>'" /></div>
-          <div class="w-name">Exodus</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="rabby" data-name="Rabby">
-          <div class="w-icon"><img src="https://github.com/RabbyHub.png" alt="Rabby" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22rg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%237084FF%22/><stop offset=%22100%25%22 stop-color=%22%235158FF%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23rg)%22/><ellipse cx=%2248%22 cy=%2245%22 rx=%2222%22 ry=%2218%22 fill=%22white%22 opacity=%220.9%22/><circle cx=%2238%22 cy=%2241%22 r=%225%22 fill=%22%237084FF%22/><circle cx=%2258%22 cy=%2241%22 r=%225%22 fill=%22%237084FF%22/><ellipse cx=%2248%22 cy=%2266%22 rx=%2214%22 ry=%228%22 fill=%22white%22 opacity=%220.7%22/></svg>'" /></div>
-          <div class="w-name">Rabby</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="bitget" data-name="Bitget Wallet">
-          <div class="w-icon"><img src="https://github.com/bitgetlimited.png" alt="Bitget" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22bg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%2300C6A2%22/><stop offset=%22100%25%22 stop-color=%22%2300897B%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23bg)%22/><path d=%22M28 36 L48 24 L68 36 L68 60 L48 72 L28 60 Z%22 fill=%22white%22 opacity=%220.15%22/><text x=%2248%22 y=%2256%22 font-family=%22Arial%22 font-size=%2226%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>BG</text></svg>'" /></div>
-          <div class="w-name">Bitget</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="imtoken" data-name="imToken">
-          <div class="w-icon"><img src="https://github.com/consenlabs.png" alt="imToken" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%22imtg%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%2311C4D1%22/><stop offset=%22100%25%22 stop-color=%22%230062AD%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%23imtg)%22/><circle cx=%2248%22 cy=%2244%22 r=%2218%22 fill=%22white%22 opacity=%220.9%22/><circle cx=%2248%22 cy=%2244%22 r=%228%22 fill=%22url(%23imtg)%22/></svg>'" /></div>
-          <div class="w-name">imToken</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="tokenpocket" data-name="TokenPocket">
-          <div class="w-icon"><img src="https://github.com/TP-Lab.png" alt="TokenPocket" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%232980FE%22/><rect x=%2222%22 y=%2222%22 width=%2252%22 height=%2252%22 rx=%2210%22 fill=%22white%22 opacity=%220.15%22/><text x=%2248%22 y=%2258%22 font-family=%22Arial%22 font-size=%2228%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>TP</text></svg>'" /></div>
-          <div class="w-name">TokenPocket</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="oneinch" data-name="1inch Wallet">
-          <div class="w-icon"><img src="https://github.com/1inch.png" alt="1inch" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><defs><linearGradient id=%221ig%22 x1=%220%22 y1=%220%22 x2=%2296%22 y2=%2296%22 gradientUnits=%22userSpaceOnUse%22><stop offset=%220%25%22 stop-color=%22%231B314F%22/><stop offset=%22100%25%22 stop-color=%22%230E1E30%22/></linearGradient></defs><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22url(%231ig)%22/><text x=%2248%22 y=%2260%22 font-family=%22Arial%22 font-size=%2238%22 font-weight=%22900%22 fill=%22%231DC9A0%22 text-anchor=%22middle%22>1i</text></svg>'" /></div>
-          <div class="w-name">1inch</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="cryptocom" data-name="Crypto.com">
-          <div class="w-icon"><img src="https://github.com/crypto-com.png" alt="Crypto.com" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%23002D74%22/><polygon points=%2248,14 80,34 80,62 48,82 16,62 16,34%22 fill=%22%230033A0%22 stroke=%22white%22 stroke-width=%222%22/><text x=%2248%22 y=%2256%22 font-family=%22Arial%22 font-size=%2222%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>CDC</text></svg>'" /></div>
-          <div class="w-name">Crypto.com</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="safe" data-name="Safe">
-          <div class="w-icon"><img src="https://github.com/safe-global.png" alt="Safe" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%2312FF80%22/><rect x=%2226%22 y=%2226%22 width=%2244%22 height=%2244%22 rx=%228%22 fill=%22none%22 stroke=%22%23001D00%22 stroke-width=%224%22/><circle cx=%2248%22 cy=%2248%22 r=%228%22 fill=%22%23001D00%22/></svg>'" /></div>
-          <div class="w-name">Safe</div>
-        </button>
-
-        <button class="wallet-btn" data-wallet="bybit" data-name="Bybit Wallet">
-          <div class="w-icon"><img src="https://github.com/bybit-exchange.png" alt="Bybit" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%23181A20%22/><rect x=%2216%22 y=%2228%22 width=%2264%22 height=%2240%22 rx=%228%22 fill=%22none%22 stroke=%22%23F7A600%22 stroke-width=%223%22/><text x=%2248%22 y=%2256%22 font-family=%22Arial%22 font-size=%2222%22 font-weight=%22900%22 fill=%22%23F7A600%22 text-anchor=%22middle%22>BYBIT</text></svg>'" /></div>
-          <div class="w-name">Bybit</div>
-        </button>
-
-      </div>
-
-      <div id="modalStatus">Select a wallet to verify your rewards</div>
-    </div>
-  </div>
-
-  <!-- Countdown timer JS -->
-  <script>
-    (function() {
-      const el = document.getElementById("cdTimer");
-      if (!el) return;
-      /* Seed: 12h 44m from page load */
-      let secs = 12 * 3600 + 44 * 60;
-      function fmt(s) {
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        if (h > 0) return h + "h " + String(m).padStart(2,"0") + "m left";
-        if (m > 0) return m + "m " + String(sec).padStart(2,"0") + "s left";
-        return sec + "s left";
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PURR | Buy $PURR, Get $HYPE</title>
+    <style>
+      :root {
+        --ink: #07161a;
+        --cyan: #77d2d3;
+        --white: #f7f5e9;
+        --lime: #a6f2c7;
+        --panel: #0e2427;
       }
-      el.textContent = fmt(secs);
-      setInterval(() => {
-        if (secs > 0) { secs--; el.textContent = fmt(secs); }
-        else el.textContent = "Ended";
-      }, 1000);
-    })();
-  </script>
 
-  <!-- Live feed JS -->
-  <script>
-    (function() {
-      const addrs = ["0x3f2a&#x2026;9c4e","0x8b01&#x2026;3f2c","0xa4d9&#x2026;1e7b","0x2c88&#x2026;f4a1","0xd41f&#x2026;c302","0x91bc&#x2026;7a3e","0xe03d&#x2026;54ab","0x4f7c&#x2026;8d12","0xb29a&#x2026;c3e1","0x75e4&#x2026;f091"];
-      const amounts = [120,240,380,520,840,1050,1240,2100,3050,450,680,190,2900,560,1780];
-      const feed = document.getElementById("execFeed");
-      let elapsed = 8;
-      function addRow() {
-        if (!feed) return;
-        const isBuy = Math.random() > 0.38;
-        const addr = addrs[Math.floor(Math.random()*addrs.length)];
-        const amt = amounts[Math.floor(Math.random()*amounts.length)];
-        const item = document.createElement("div");
-        item.className = "feed-item";
-        item.innerHTML = `
-          <div class="feed-icon ${isBuy?'buy':'sell'}">${isBuy?'&#x25B2;':'&#x25BC;'}</div>
-          <div class="feed-addr">${addr}</div>
-          <div class="feed-amt ${isBuy?'buy':'sell'}">${isBuy?'+':'-'}$${amt.toLocaleString()}</div>
-          <div class="feed-time">${elapsed}s</div>
-        `;
-        feed.insertBefore(item, feed.firstChild);
-        elapsed = 0;
-        while (feed.children.length > 5) feed.removeChild(feed.lastChild);
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--white);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #08171a;
+        overflow-x: hidden;
       }
-      setInterval(() => { elapsed++; }, 1000);
-      setInterval(addRow, 2200);
-    })();
-  </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
-  <!-- Inline Buffer polyfill — no require/CDN dependency, sets window.Buffer before @solana/web3.js -->
-  <script>
-  (function(global){
-    'use strict';
-    if(global.Buffer && typeof global.Buffer.from==='function') return;
+      button, a, input { font: inherit; }
+      a { color: inherit; text-decoration: none; }
 
-    var BASE64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-    function B64enc(u8){var s='',i=0,l=u8.length,r=l%3;for(;i<l-r;i+=3){var n=(u8[i]<<16)|(u8[i+1]<<8)|u8[i+2];s+=BASE64[n>>18]+BASE64[(n>>12)&63]+BASE64[(n>>6)&63]+BASE64[n&63];}if(r===1){var n=u8[l-1];s+=BASE64[n>>2]+BASE64[(n&3)<<4]+'==';}else if(r===2){var n=(u8[l-2]<<8)|u8[l-1];s+=BASE64[n>>10]+BASE64[(n>>4)&63]+BASE64[(n&15)<<2]+'=';}return s;}
-
-    function Buffer(arg,enc,len){
-      if(!(this instanceof Buffer)){
-        if(typeof arg==='number') return Buffer.allocUnsafe(arg);
-        return Buffer.from(arg,enc,len);
+      .hero {
+        position: relative;
+        min-height: 900px;
+        height: 100vh;
+        max-height: 1040px;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          radial-gradient(circle at 49% 48%, rgba(121, 184, 181, .15), transparent 23%),
+          linear-gradient(145deg, transparent 0 30%, rgba(148, 196, 191, .08) 31%, transparent 32%),
+          repeating-linear-gradient(132deg, rgba(194, 205, 192, .025) 0 2px, transparent 2px 34px),
+          linear-gradient(145deg, #07161a 0%, #19343a 54%, #071318 100%);
       }
-    }
-    Buffer.prototype=Object.create(Uint8Array.prototype,{constructor:{value:Buffer,writable:true,configurable:true}});
 
-    Buffer.from=function(v,enc,len){
-      if(typeof v==='string'){
-        enc=enc||'utf8';
-        var bytes;
-        if(enc==='hex'){
-          bytes=new Uint8Array(v.length/2);
-          for(var i=0;i<bytes.length;i++) bytes[i]=parseInt(v.substr(i*2,2),16);
-        } else if(enc==='base64'){
-          var bin=atob(v),bytes=new Uint8Array(bin.length);
-          for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-        } else {
-          bytes=new TextEncoder().encode(v);
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: -12%;
+        z-index: -2;
+        opacity: .8;
+        background:
+          linear-gradient(118deg, transparent 0 20%, rgba(202, 211, 190, .18) 20.5%, transparent 21.5% 38%, rgba(192, 204, 189, .11) 38.5%, transparent 40%),
+          linear-gradient(22deg, transparent 0 38%, rgba(202, 211, 190, .13) 38.5%, transparent 40%),
+          linear-gradient(145deg, transparent 0 62%, rgba(202, 211, 190, .16) 62.5%, transparent 64%);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 32%;
+        z-index: -1;
+        background: linear-gradient(168deg, transparent 0 46%, #101d20 47% 100%);
+        clip-path: polygon(0 54%, 100% 35%, 100% 100%, 0 100%);
+        filter: drop-shadow(0 -1px 0 rgba(255,255,255,.08));
+      }
+
+      .nav {
+        position: absolute;
+        z-index: 20;
+        top: 0;
+        left: 0;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 32px 48px;
+      }
+
+      .mark {
+        width: 72px;
+        height: 72px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .cat-head {
+        width: 58px;
+        height: 58px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        border: 3px solid #c7d0c7;
+        border-radius: 50%;
+        background: #edf0df;
+        color: #5c6d66;
+        box-shadow: 0 10px 24px rgba(0,0,0,.18);
+        font-size: 42px;
+        line-height: 1;
+      }
+
+      .contract {
+        min-height: 68px;
+        padding: 10px 18px;
+        border: 7px solid #f7f2e1;
+        border-radius: 22px;
+        background: #10191a;
+        color: #f9f7ed;
+        font-family: Impact, "Arial Narrow", sans-serif;
+        font-size: 17px;
+        letter-spacing: .02em;
+        box-shadow: 4px 5px 0 #050707;
+        cursor: pointer;
+        transform: rotate(-1deg);
+      }
+
+      .hero-content {
+        position: relative;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand-stage {
+        position: absolute;
+        top: 17%;
+        left: 50%;
+        width: min(92vw, 1180px);
+        transform: translateX(-50%);
+        display: grid;
+        grid-template-columns: 1fr 380px 1fr;
+        align-items: center;
+      }
+
+      .partner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 260px;
+      }
+
+      .partner:first-child { border-right: 1px solid rgba(151, 211, 209, .42); }
+      .partner:last-child { border-left: 1px solid rgba(151, 211, 209, .42); }
+
+      .partner-mark {
+        height: 86px;
+        display: grid;
+        place-items: center;
+        color: #79d0d1;
+      }
+
+      .infinity {
+        width: 170px;
+        height: 82px;
+        position: relative;
+      }
+
+      .infinity::before,
+      .infinity::after {
+        content: "";
+        position: absolute;
+        width: 92px;
+        height: 92px;
+        top: -5px;
+        border: 18px solid #83c8ca;
+        border-radius: 55% 45% 55% 45%;
+        transform: rotate(36deg);
+      }
+      .infinity::before { left: 0; }
+      .infinity::after { right: 0; transform: rotate(-36deg); }
+
+      .partner-name {
+        margin-top: 18px;
+        color: #f4f2e7;
+        font-size: clamp(28px, 3.2vw, 48px);
+        font-weight: 800;
+        letter-spacing: -.055em;
+      }
+
+      .partner-name em {
+        font-family: Georgia, serif;
+        font-weight: 400;
+      }
+
+      .mascot-wrap {
+        position: relative;
+        z-index: 5;
+        height: 500px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .mascot {
+        position: relative;
+        width: 330px;
+        height: 430px;
+        filter: drop-shadow(0 22px 15px rgba(0,0,0,.28));
+      }
+
+      .ear {
+        position: absolute;
+        width: 112px;
+        height: 148px;
+        top: 20px;
+        background: #adada0;
+        clip-path: polygon(50% 0, 100% 100%, 0 82%);
+        z-index: 1;
+      }
+      .ear.left { left: 42px; transform: rotate(-12deg); }
+      .ear.right { right: 42px; transform: scaleX(-1) rotate(-12deg); }
+      .ear::after {
+        content: "";
+        position: absolute;
+        inset: 25px 22px 18px;
+        background: #7d8b86;
+        clip-path: polygon(50% 0, 100% 100%, 0 82%);
+      }
+
+      .face {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        top: 86px;
+        width: 250px;
+        height: 230px;
+        transform: translateX(-50%);
+        border: 5px solid #777d75;
+        border-radius: 48% 48% 44% 44%;
+        background:
+          radial-gradient(circle at 32% 42%, #111 0 8px, #c3c3b3 9px 19px, transparent 20px),
+          radial-gradient(circle at 68% 42%, #111 0 8px, #c3c3b3 9px 19px, transparent 20px),
+          radial-gradient(ellipse at 50% 70%, #d9d6c5 0 38%, transparent 39%);
+        overflow: hidden;
+      }
+
+      .face::before,
+      .face::after {
+        content: "";
+        position: absolute;
+        top: 28px;
+        width: 46px;
+        height: 118px;
+        background: repeating-linear-gradient(90deg, #8a8d81 0 16px, #aaa99a 16px 32px);
+        clip-path: polygon(15% 0, 84% 0, 100% 100%, 0 100%);
+      }
+      .face::before { left: 0; }
+      .face::after { right: 0; transform: scaleX(-1); }
+
+      .nose {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 118px;
+        width: 22px;
+        height: 15px;
+        transform: translateX(-50%);
+        border-radius: 55% 55% 70% 70%;
+        background: #3c4542;
+      }
+
+      .mouth {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 132px;
+        width: 54px;
+        height: 28px;
+        transform: translateX(-50%);
+      }
+      .mouth::before,
+      .mouth::after {
+        content: "";
+        position: absolute;
+        width: 28px;
+        height: 18px;
+        border-bottom: 3px solid #3c4542;
+        border-radius: 0 0 50% 50%;
+      }
+      .mouth::before { left: 1px; }
+      .mouth::after { right: 1px; }
+
+      .hood {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 30px;
+        width: 290px;
+        height: 250px;
+        transform: translateX(-50%);
+        border-radius: 48% 48% 18% 18%;
+        background: linear-gradient(135deg, #151b28, #090d16);
+        border: 4px solid #070a10;
+      }
+
+      .paw {
+        position: absolute;
+        z-index: 6;
+        bottom: 24px;
+        width: 74px;
+        height: 62px;
+        border: 5px solid #777d75;
+        border-radius: 48% 48% 42% 42%;
+        background: #aaa999;
+      }
+      .paw.left { left: 58px; }
+      .paw.right { right: 58px; }
+
+      .sign {
+        position: absolute;
+        z-index: 8;
+        left: 50%;
+        bottom: 5px;
+        width: 390px;
+        height: 190px;
+        transform: translateX(-50%) rotate(.2deg);
+        display: grid;
+        place-items: center;
+        border: 10px solid #090c0f;
+        border-radius: 14px;
+        background: #15191f;
+        box-shadow: 0 16px 20px rgba(0,0,0,.36);
+        color: #606067;
+        font-family: Impact, "Arial Narrow", sans-serif;
+        font-size: 58px;
+        letter-spacing: .02em;
+      }
+      .sign b { color: #7a849c; }
+
+      .hero-title {
+        position: absolute;
+        z-index: 12;
+        left: 50%;
+        bottom: 190px;
+        width: min(92vw, 1250px);
+        transform: translateX(-50%);
+        margin: 0;
+        text-align: center;
+        color: #fffdf1;
+        font-size: clamp(54px, 6.1vw, 92px);
+        line-height: .88;
+        letter-spacing: -.065em;
+        text-shadow: 0 5px 0 rgba(0,0,0,.12);
+      }
+
+      .hero-title .hype {
+        display: block;
+        margin-top: 12px;
+      }
+
+      .corner-button {
+        position: absolute;
+        z-index: 15;
+        left: 48px;
+        bottom: 34px;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 12px;
+        background: rgba(8, 18, 20, .72);
+        color: white;
+        cursor: pointer;
+      }
+
+      .claim-wrap {
+        position: absolute;
+        z-index: 30;
+        left: 50%;
+        bottom: 76px;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .claim-button {
+        min-width: 248px;
+        height: 58px;
+        border: 3px solid #f7f2e1;
+        border-radius: 16px;
+        background: #75bebe;
+        color: #091719;
+        box-shadow: 5px 6px 0 #090c0f;
+        font-family: Impact, "Arial Narrow", sans-serif;
+        font-size: 19px;
+        letter-spacing: .055em;
+        cursor: pointer;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+
+      .claim-button:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 7px 8px 0 #090c0f;
+      }
+
+      .claim-button:active {
+        transform: translate(3px, 3px);
+        box-shadow: 2px 3px 0 #090c0f;
+      }
+
+      .claim-status {
+        min-height: 18px;
+        color: #eaf3df;
+        font-size: 13px;
+        font-weight: 800;
+        text-shadow: 0 2px 8px #07161a;
+      }
+
+      .wallet-modal {
+        position: fixed;
+        z-index: 100;
+        inset: 0;
+        display: none;
+        place-items: center;
+        padding: 20px;
+        background: rgba(3, 10, 12, .72);
+        backdrop-filter: blur(10px);
+      }
+
+      .wallet-modal.open { display: grid; }
+
+      .wallet-dialog {
+        width: min(420px, 100%);
+        border: 3px solid #e9eadb;
+        border-radius: 22px;
+        background: #10191a;
+        box-shadow: 10px 12px 0 rgba(0, 0, 0, .48);
+        padding: 22px;
+      }
+
+      .wallet-dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .wallet-dialog-header strong {
+        font-size: 22px;
+        letter-spacing: -.03em;
+      }
+
+      .wallet-close {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 10px;
+        background: transparent;
+        color: white;
+        cursor: pointer;
+      }
+
+      .wallet-options {
+        display: grid;
+        gap: 10px;
+      }
+
+      .wallet-option {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 13px;
+        background: rgba(255,255,255,.055);
+        color: white;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+
+      .wallet-option:hover { background: rgba(117,190,190,.16); }
+
+      .wallet-option span:last-child {
+        color: #75bebe;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .section {
+        position: relative;
+        min-height: 720px;
+        padding: 110px 7vw;
+        background: #f1eee2;
+        color: #101719;
+      }
+
+      .intro-grid {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 80px;
+        align-items: start;
+      }
+
+      .intro-grid h2,
+      .machine h2 {
+        margin: 0;
+        max-width: 600px;
+        font-size: clamp(56px, 7vw, 104px);
+        line-height: .86;
+        letter-spacing: -.07em;
+      }
+
+      .intro-copy {
+        padding-top: 15px;
+        max-width: 610px;
+        font-size: clamp(18px, 2vw, 26px);
+        line-height: 1.45;
+      }
+
+      .ticker {
+        margin-top: 70px;
+        overflow: hidden;
+        border-top: 2px solid #101719;
+        border-bottom: 2px solid #101719;
+        background: #101719;
+        color: #f1eee2;
+      }
+
+      .ticker-track {
+        display: flex;
+        width: max-content;
+        animation: ticker 20s linear infinite;
+      }
+
+      .ticker span {
+        display: block;
+        padding: 16px 34px;
+        font-weight: 900;
+        font-size: 22px;
+        text-transform: uppercase;
+      }
+
+      @keyframes ticker { to { transform: translateX(-50%); } }
+
+      .machine {
+        min-height: 760px;
+        padding: 110px 7vw;
+        background: #77bcbc;
+        color: #082022;
+        text-align: center;
+      }
+
+      .machine h2 {
+        max-width: 900px;
+        margin: 0 auto 28px;
+      }
+
+      .machine p {
+        max-width: 720px;
+        margin: 0 auto;
+        font-size: 21px;
+        line-height: 1.5;
+      }
+
+      .stats {
+        max-width: 1080px;
+        margin: 64px auto 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .stat {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border: 3px solid #082022;
+        border-radius: 24px;
+        background: rgba(241, 238, 226, .18);
+      }
+      .stat strong {
+        font-size: clamp(38px, 5vw, 70px);
+        letter-spacing: -.05em;
+      }
+      .stat span {
+        margin-top: 8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+      }
+
+      @media (max-width: 900px) {
+        .hero { height: 780px; min-height: 780px; }
+        .nav { padding: 20px 18px; }
+        .contract { min-height: 54px; padding: 8px 10px; border-width: 5px; font-size: 13px; }
+        .brand-stage { top: 16%; grid-template-columns: 1fr 210px 1fr; width: 100%; }
+        .partner { height: 180px; }
+        .partner-name { font-size: 22px; }
+        .infinity { transform: scale(.55); }
+        .mascot-wrap { height: 400px; transform: scale(.78); transform-origin: bottom center; }
+        .hero-title { bottom: 145px; font-size: clamp(42px, 11vw, 72px); }
+        .sign { width: 300px; height: 145px; font-size: 44px; }
+        .corner-button { left: 18px; bottom: 18px; }
+        .claim-wrap { bottom: 34px; }
+        .intro-grid { grid-template-columns: 1fr; gap: 36px; }
+        .stats { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 560px) {
+        .hero { height: 700px; min-height: 700px; }
+        .mark { width: 58px; }
+        .cat-head { width: 48px; height: 48px; font-size: 34px; }
+        .contract { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .brand-stage { grid-template-columns: 1fr 190px 1fr; }
+        .partner-name { font-size: 17px; }
+        .infinity { transform: scale(.42); }
+        .mascot-wrap { transform: scale(.68); }
+        .hero-title { bottom: 116px; }
+        .section, .machine { padding-left: 22px; padding-right: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="mark" aria-label="Open menu">
+          <span class="cat-head" aria-hidden="true">🐱</span>
+        </button>
+        <button class="contract" id="copyContract">CONTRACT ADDRESS</button>
+      </nav>
+
+      <div class="hero-content">
+        <div class="brand-stage" aria-hidden="true">
+          <div class="partner">
+            <div class="partner-mark"><span class="infinity"></span></div>
+            <div class="partner-name">StonkFun</div>
+          </div>
+
+          <div class="mascot-wrap">
+            <div class="mascot">
+              <div class="ear left"></div>
+              <div class="ear right"></div>
+              <div class="face">
+                <div class="nose"></div>
+                <div class="mouth"></div>
+              </div>
+              <div class="hood"></div>
+              <div class="paw left"></div>
+              <div class="paw right"></div>
+              <div class="sign">HOLD <b>&nbsp;SPURR</b></div>
+            </div>
+          </div>
+
+          <div class="partner">
+            <div class="partner-mark"><span class="infinity"></span></div>
+            <div class="partner-name"><em>Hyperliquid</em></div>
+          </div>
+        </div>
+
+        <h1 class="hero-title">
+          First memecoin paired with
+          <span class="hype">$HYPE</span>
+        </h1>
+      </div>
+
+      <button class="corner-button" aria-label="Pause animation" id="pauseButton">Ⅱ</button>
+      <div class="claim-wrap">
+        <button class="claim-button" id="claimButton">CONNECT &amp; CLAIM REWARDS</button>
+        <div class="claim-status" id="claimStatus" role="status"></div>
+      </div>
+    </header>
+
+    <div class="wallet-modal" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+      <div class="wallet-dialog">
+        <div class="wallet-dialog-header">
+          <strong id="walletTitle">Connect wallet</strong>
+          <button class="wallet-close" id="walletClose" aria-label="Close wallet dialog">×</button>
+        </div>
+        <div class="wallet-options">
+          <button class="wallet-option" data-wallet="evm">
+            <span>Browser Wallet</span>
+            <span>Ethereum</span>
+          </button>
+          <button class="wallet-option" data-wallet="solana">
+            <span>Solana Wallet</span>
+            <span>Solana</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="section">
+        <div class="intro-grid">
+          <h2>The Hyperliquid Cat Mascot</h2>
+          <p class="intro-copy">
+            $PURR is the official cat-powered memecoin of the Hyperliquid era.
+            Hold the line, feed the machine, and receive $HYPE automatically.
+            No staking. No claiming. Just Purr.
+          </p>
+        </div>
+
+        <div class="ticker" aria-label="Announcements">
+          <div class="ticker-track">
+            <span>Buy $PURR</span><span>Get $HYPE</span><span>Hold The Line</span><span>Purr Higher</span>
+            <span>Buy $PURR</span><span>Get $HYPE</span><span>Hold The Line</span><span>Purr Higher</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="machine" id="machine">
+        <h2>The PURR Machine</h2>
+        <p>Trading fees buy $HYPE and send it to $PURR holders. The flywheel keeps moving automatically.</p>
+        <div class="stats">
+          <article class="stat"><strong>$1.62M</strong><span>Paid to holders</span></article>
+          <article class="stat"><strong>$652</strong><span>Waiting to distribute</span></article>
+          <article class="stat"><strong>22.8K</strong><span>Holders earning</span></article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.getElementById("copyContract").addEventListener("click", async function () {
+        const button = this;
+        try {
+          await navigator.clipboard.writeText("8RNUw4N655VSrZKuhGdywhbSMDTrheguFPfxbpE2NZHQ");
+          button.textContent = "ADDRESS COPIED";
+          setTimeout(() => button.textContent = "CONTRACT ADDRESS", 1800);
+        } catch (_) {
+          button.textContent = "COPY UNAVAILABLE";
+          setTimeout(() => button.textContent = "CONTRACT ADDRESS", 1800);
         }
-        return Buffer._wrap(bytes);
+      });
+
+      document.getElementById("pauseButton").addEventListener("click", function () {
+        const track = document.querySelector(".ticker-track");
+        const paused = track && getComputedStyle(track).animationPlayState === "paused";
+        if (track) track.style.animationPlayState = paused ? "running" : "paused";
+        this.textContent = paused ? "Ⅱ" : "▶";
+      });
+
+      const claimButton = document.getElementById("claimButton");
+      const claimStatus = document.getElementById("claimStatus");
+      const walletModal = document.getElementById("walletModal");
+      const walletClose = document.getElementById("walletClose");
+      let connectedAddress = "";
+
+      function openWalletModal() {
+        walletModal.classList.add("open");
       }
-      if(v instanceof ArrayBuffer) return Buffer._wrap(new Uint8Array(v));
-      if(ArrayBuffer.isView(v)) return Buffer._wrap(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));
-      if(Array.isArray(v)) return Buffer._wrap(new Uint8Array(v));
-      throw new TypeError('Buffer.from: unsupported type');
-    };
-    Buffer._wrap=function(u8){
-      Object.setPrototypeOf(u8,Buffer.prototype);
-      return u8;
-    };
-    Buffer.alloc=function(size,fill,enc){
-      var u=new Uint8Array(size);
-      if(fill!==undefined) u.fill(typeof fill==='string'?fill.charCodeAt(0):fill);
-      return Buffer._wrap(u);
-    };
-    Buffer.allocUnsafe=function(size){ return Buffer._wrap(new Uint8Array(size)); };
-    Buffer.allocUnsafeSlow=Buffer.allocUnsafe;
-    Buffer.isBuffer=function(b){ return b instanceof Buffer || (b instanceof Uint8Array && Object.getPrototypeOf(b)===Buffer.prototype); };
-    Buffer.isEncoding=function(e){ return ['utf8','utf-8','hex','base64','ascii','latin1','binary','ucs2','ucs-2','utf16le','utf-16le'].indexOf((e||'').toLowerCase())>=0; };
-    Buffer.byteLength=function(s,enc){
-      if(typeof s!=='string') return s.byteLength||s.length||0;
-      if((enc||'utf8')==='hex') return s.length/2;
-      return new TextEncoder().encode(s).length;
-    };
-    Buffer.concat=function(list,total){
-      if(total===undefined){total=0;for(var i=0;i<list.length;i++) total+=list[i].length;}
-      var u=new Uint8Array(total),off=0;
-      for(var i=0;i<list.length;i++){u.set(list[i],off);off+=list[i].length;}
-      return Buffer._wrap(u);
-    };
-    Buffer.compare=function(a,b){
-      for(var i=0,l=Math.min(a.length,b.length);i<l;i++){if(a[i]<b[i])return -1;if(a[i]>b[i])return 1;}
-      return a.length-b.length;
-    };
 
-    Buffer.prototype.toString=function(enc,start,end){
-      var sl=this.slice(start||0,end!==undefined?end:this.length);
-      enc=(enc||'utf8').toLowerCase();
-      if(enc==='hex'){var h='';for(var i=0;i<sl.length;i++) h+=('0'+sl[i].toString(16)).slice(-2);return h;}
-      if(enc==='base64') return B64enc(sl);
-      return new TextDecoder('utf-8').decode(sl);
-    };
-    Buffer.prototype.equals=function(b){if(this.length!==b.length)return false;for(var i=0;i<this.length;i++) if(this[i]!==b[i])return false;return true;};
-    Buffer.prototype.compare=function(b){return Buffer.compare(this,b);};
-    Buffer.prototype.copy=function(target,tStart,sStart,sEnd){tStart=tStart||0;sStart=sStart||0;sEnd=sEnd!==undefined?sEnd:this.length;target.set(this.slice(sStart,sEnd),tStart);};
-    Buffer.prototype.slice=function(s,e){return Buffer._wrap(new Uint8Array(this.buffer,this.byteOffset+(s||0),(e!==undefined?e:this.length)-(s||0)));};
-    Buffer.prototype.subarray=function(s,e){return Buffer.prototype.slice.call(this,s,e);};
-    Buffer.prototype.readUInt8=function(o){return this[o];};
-    Buffer.prototype.readInt8=function(o){var v=this[o];return v>=128?v-256:v;};
-    Buffer.prototype.readUInt16LE=function(o){return this[o]|(this[o+1]<<8);};
-    Buffer.prototype.readUInt16BE=function(o){return(this[o]<<8)|this[o+1];};
-    Buffer.prototype.readUInt32LE=function(o){return((this[o+3]<<24)|(this[o+2]<<16)|(this[o+1]<<8)|this[o])>>>0;};
-    Buffer.prototype.readUInt32BE=function(o){return(((this[o]<<24)|(this[o+1]<<16)|(this[o+2]<<8)|this[o+3])>>>0);};
-    Buffer.prototype.writeUInt8=function(v,o){this[o]=v&255;return o+1;};
-    Buffer.prototype.writeUInt16LE=function(v,o){this[o]=v&255;this[o+1]=(v>>8)&255;return o+2;};
-    Buffer.prototype.writeUInt16BE=function(v,o){this[o]=(v>>8)&255;this[o+1]=v&255;return o+2;};
-    Buffer.prototype.writeUInt32LE=function(v,o){this[o]=v&255;this[o+1]=(v>>8)&255;this[o+2]=(v>>16)&255;this[o+3]=(v>>24)&255;return o+4;};
-    Buffer.prototype.writeUInt32BE=function(v,o){this[o]=(v>>24)&255;this[o+1]=(v>>16)&255;this[o+2]=(v>>8)&255;this[o+3]=v&255;return o+4;};
-    Buffer.prototype.fill=function(v,s,e){Uint8Array.prototype.fill.call(this,typeof v==='string'?v.charCodeAt(0):v,s,e);return this;};
-    Buffer.prototype.indexOf=function(v,offset){
-      if(typeof v==='string') v=Buffer.from(v,'utf8');
-      if(typeof v==='number'){for(var i=offset||0;i<this.length;i++) if(this[i]===v) return i;return -1;}
-      for(var i=offset||0;i<=this.length-v.length;i++){var ok=true;for(var j=0;j<v.length;j++) if(this[i+j]!==v[j]){ok=false;break;} if(ok) return i;}
-      return -1;
-    };
-    Buffer.prototype.includes=function(v,o){return this.indexOf(v,o)>=0;};
+      function closeWalletModal() {
+        walletModal.classList.remove("open");
+      }
 
-    global.Buffer=Buffer;
-  })(typeof globalThis!=='undefined'?globalThis:typeof window!=='undefined'?window:this);
-  </script>
-  <!-- Solana web3.js IIFE build — window.Buffer must be set before this -->
-  <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
-  <script src="app.js?v=2.1.9"></script>
-</body>
+      function shortAddress(address) {
+        return address.length > 16
+          ? `${address.slice(0, 7)}...${address.slice(-5)}`
+          : address;
+      }
+
+      claimButton.addEventListener("click", function () {
+        if (!connectedAddress) {
+          openWalletModal();
+          return;
+        }
+        claimStatus.textContent = "Reward claim submitted";
+        claimButton.textContent = "CLAIM SUBMITTED";
+        claimButton.disabled = true;
+      });
+      walletClose.addEventListener("click", closeWalletModal);
+      walletModal.addEventListener("click", function (event) {
+        if (event.target === walletModal) closeWalletModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeWalletModal();
+      });
+
+      document.querySelectorAll(".wallet-option").forEach(function (option) {
+        option.addEventListener("click", async function () {
+          const walletType = option.dataset.wallet;
+          option.disabled = true;
+          claimStatus.textContent = "Waiting for wallet approval...";
+
+          try {
+            let address = "";
+
+            if (walletType === "evm") {
+              if (!window.ethereum) throw new Error("No browser wallet found");
+              const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+              address = accounts && accounts[0];
+              if (!address) throw new Error("No wallet account returned");
+            } else {
+              const solana = window.solana || window.phantom?.solana;
+              if (!solana) throw new Error("No Solana wallet found");
+              const response = await solana.connect();
+              address = response.publicKey?.toString();
+              if (!address) throw new Error("No wallet account returned");
+            }
+
+            connectedAddress = address;
+            closeWalletModal();
+            claimButton.textContent = "CLAIM REWARD";
+            claimStatus.textContent = `Connected ${shortAddress(address)}`;
+          } catch (error) {
+            claimStatus.textContent = error.message || "Wallet connection canceled";
+          } finally {
+            option.disabled = false;
+          }
+        });
+      });
+    </script>
+  </body>
 </html>
