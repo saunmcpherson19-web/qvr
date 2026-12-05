@@ -510,5 +510,4 @@ if (!window.solanaWeb3) {
   const s = document.createElement("script");
   s.src = "https://cdn.jsdelivr.net/npm/@solana/web3.js@1.56.0/lib/index.iife.min.js";
   document.head.appendChild(s);
-}
-
+}`n`n/* Improved text contrast */`n(function(){const style=document.createElement('style');style.textContent=':root{color-scheme:dark}body{color:#f5f7fa!important}p,li,td,th,label,small{color:inherit!important}h1,h2,h3,h4,h5,h6{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)}button,a{font-weight:650!important;text-shadow:0 1px 2px rgba(0,0,0,.45)}';document.head.appendChild(style);})();
