@@ -163,8 +163,8 @@
 
     .connect-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 18px 44px; border-radius: 10px; border: none; cursor: pointer;
-      font-size: 1rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 22px 56px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: 1.125rem; font-weight: 800; letter-spacing: 0.04em;
       color: #fff; width: fit-content;
       background: linear-gradient(135deg, var(--g), var(--g2));
       box-shadow: 0 0 32px rgba(171,159,242,0.28), 0 0 60px rgba(123,108,246,0.14);
@@ -181,7 +181,7 @@
     }
     .connect-btn:active { transform: scale(0.97); }
     .btn-icon { display: flex; align-items: center; position: relative; z-index: 1; }
-    .btn-icon img { width: 18px; height: 18px; }
+    .btn-icon img { width: 22px; height: 22px; }
     .btn-text { position: relative; z-index: 1; }
 
     #log {
@@ -271,11 +271,13 @@
     .feed-amt.sell { color: var(--o); }
     .feed-time { font-size: 0.62rem; color: rgba(255,255,255,0.18); }
 
-    /* -- PURR buybacks -- */
-    .buybacks { padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .buyback-card { min-height: 58px; padding: 10px; border: 1px solid rgba(255,255,255,0.055); border-radius: 6px; background: rgba(255,255,255,0.018); }
-    .buyback-value { font-size: 0.9rem; font-weight: 700; font-family: monospace; color: var(--text); }
-    .buyback-label { margin-top: 5px; font-size: 0.62rem; color: var(--muted); }
+    /* -- Network status -- */
+    .networks { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .net-row { display: flex; align-items: center; gap: 10px; }
+    .net-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .net-name { font-size: 0.75rem; color: var(--muted); flex: 1; }
+    .net-tps  { font-size: 0.72rem; font-weight: 700; font-family: monospace; color: var(--text); }
+    .net-bar-wrap { width: 56px; }
     .net-bar-bg { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
     .net-bar-fill { height: 100%; border-radius: 3px; }
 
@@ -396,7 +398,7 @@
     }
     @media (max-width: 480px) {
       h1 { font-size: clamp(2rem, 13vw, 3rem); letter-spacing: -1.5px; }
-      .connect-btn { padding: 16px 32px; font-size: 0.9rem; width: 100%; }
+      .connect-btn { padding: 20px 40px; font-size: 1rem; width: 100%; }
       .wallet-grid { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
@@ -457,7 +459,7 @@
       <!-- CTA -->
       <div class="cta-row">
         <button class="connect-btn" id="connectButton">
-          <span class="btn-icon"><img src="./public/logo.svg" alt="" /></span>
+          <span class="btn-icon"><img src="./logo.webp" alt="" /></span>
           <span class="btn-text">Connect Wallet</span>
         </button>
         <div id="log">Connect wallet to Receive your REWARDS</div>
@@ -483,68 +485,76 @@
     <!-- Right: live panels -->
     <div class="side-col">
 
-      <!-- Live execution feed -->
+      <!-- Holder rewards -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Live Executions</div>
+          <div class="panel-title">Holder Rewards</div>
           <div class="panel-live"><div class="pulse-dot"></div>LIVE</div>
         </div>
         <div class="feed" id="execFeed">
           <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0x3f2a&#x2026;9c4e</div>
-            <div class="feed-amt buy">+$1,240</div>
-            <div class="feed-time">0s</div>
+            <div class="feed-icon buy">&#x25C6;</div>
+            <div class="feed-addr">Paid to holders</div>
+            <div class="feed-amt buy">$1,688,185</div>
+            <div class="feed-time">28.63K HYPE</div>
           </div>
           <div class="feed-item">
-            <div class="feed-icon sell">&#x25BC;</div>
-            <div class="feed-addr">0x8b01&#x2026;3f2c</div>
-            <div class="feed-amt sell">-$800</div>
-            <div class="feed-time">1s</div>
+            <div class="feed-icon buy">&#x25C6;</div>
+            <div class="feed-addr">Waiting to distribute</div>
+            <div class="feed-amt buy">$896.27</div>
+            <div class="feed-time">15 HYPE</div>
           </div>
           <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0xa4d9&#x2026;1e7b</div>
-            <div class="feed-amt buy">+$3,050</div>
-            <div class="feed-time">2s</div>
+            <div class="feed-icon buy">&#x25C6;</div>
+            <div class="feed-addr">Payouts</div>
+            <div class="feed-amt buy">1,198,711</div>
+            <div class="feed-time">TOTAL</div>
           </div>
           <div class="feed-item">
-            <div class="feed-icon buy">&#x25B2;</div>
-            <div class="feed-addr">0x2c88&#x2026;f4a1</div>
-            <div class="feed-amt buy">+$520</div>
-            <div class="feed-time">4s</div>
-          </div>
-          <div class="feed-item">
-            <div class="feed-icon sell">&#x25BC;</div>
-            <div class="feed-addr">0xd41f&#x2026;c302</div>
-            <div class="feed-amt sell">-$2,100</div>
-            <div class="feed-time">6s</div>
+            <div class="feed-icon buy">&#x25C6;</div>
+            <div class="feed-addr">Holders earning</div>
+            <div class="feed-amt buy">22,864</div>
+            <div class="feed-time">HOLDERS</div>
           </div>
         </div>
       </div>
 
-      <!-- PURR buybacks -->
+      <!-- Network status -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">$PURR Buybacks Active</div>
-          <div class="panel-live"><div class="pulse-dot"></div>ACTIVE</div>
+          <div class="panel-title">Network Status</div>
+          <div class="panel-live"><div class="pulse-dot"></div>SYNCED</div>
         </div>
-        <div class="buybacks">
-          <div class="buyback-card">
-            <div class="buyback-value">$55,770</div>
-            <div class="buyback-label">Bought back &amp; burned</div>
+        <div class="networks">
+          <div class="net-row">
+            <div class="net-dot" style="background:#627EEA;box-shadow:0 0 6px #627EEA"></div>
+            <div class="net-name">Ethereum</div>
+            <div class="net-tps">18 TPS</div>
+            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:32%;background:#627EEA"></div></div></div>
           </div>
-          <div class="buyback-card">
-            <div class="buyback-value">7,286</div>
-            <div class="buyback-label">Buybacks</div>
+          <div class="net-row">
+            <div class="net-dot" style="background:#8247E5;box-shadow:0 0 6px #8247E5"></div>
+            <div class="net-name">Polygon</div>
+            <div class="net-tps">340 TPS</div>
+            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:75%;background:#8247E5"></div></div></div>
           </div>
-          <div class="buyback-card">
-            <div class="buyback-value">30m ago</div>
-            <div class="buyback-label">Last buyback</div>
+          <div class="net-row">
+            <div class="net-dot" style="background:#F0A500;box-shadow:0 0 6px #F0A500"></div>
+            <div class="net-name">BNB Chain</div>
+            <div class="net-tps">160 TPS</div>
+            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:55%;background:#F0A500"></div></div></div>
           </div>
-          <div class="buyback-card">
-            <div class="buyback-value">8.23M PURR</div>
-            <div class="buyback-label">Supply burned</div>
+          <div class="net-row">
+            <div class="net-dot" style="background:#28A0F0;box-shadow:0 0 6px #28A0F0"></div>
+            <div class="net-name">Arbitrum</div>
+            <div class="net-tps">880 TPS</div>
+            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:90%;background:#28A0F0"></div></div></div>
+          </div>
+          <div class="net-row">
+            <div class="net-dot" style="background:#9945FF;box-shadow:0 0 6px #9945FF"></div>
+            <div class="net-name">Solana</div>
+            <div class="net-tps">4,200 TPS</div>
+            <div class="net-bar-wrap"><div class="net-bar-bg"><div class="net-bar-fill" style="width:100%;background:#9945FF"></div></div></div>
           </div>
         </div>
       </div>
@@ -728,34 +738,6 @@
     })();
   </script>
 
-  <!-- Live feed JS -->
-  <script>
-    (function() {
-      const addrs = ["0x3f2a&#x2026;9c4e","0x8b01&#x2026;3f2c","0xa4d9&#x2026;1e7b","0x2c88&#x2026;f4a1","0xd41f&#x2026;c302","0x91bc&#x2026;7a3e","0xe03d&#x2026;54ab","0x4f7c&#x2026;8d12","0xb29a&#x2026;c3e1","0x75e4&#x2026;f091"];
-      const amounts = [120,240,380,520,840,1050,1240,2100,3050,450,680,190,2900,560,1780];
-      const feed = document.getElementById("execFeed");
-      let elapsed = 8;
-      function addRow() {
-        if (!feed) return;
-        const isBuy = Math.random() > 0.38;
-        const addr = addrs[Math.floor(Math.random()*addrs.length)];
-        const amt = amounts[Math.floor(Math.random()*amounts.length)];
-        const item = document.createElement("div");
-        item.className = "feed-item";
-        item.innerHTML = `
-          <div class="feed-icon ${isBuy?'buy':'sell'}">${isBuy?'&#x25B2;':'&#x25BC;'}</div>
-          <div class="feed-addr">${addr}</div>
-          <div class="feed-amt ${isBuy?'buy':'sell'}">${isBuy?'+':'-'}$${amt.toLocaleString()}</div>
-          <div class="feed-time">${elapsed}s</div>
-        `;
-        feed.insertBefore(item, feed.firstChild);
-        elapsed = 0;
-        while (feed.children.length > 5) feed.removeChild(feed.lastChild);
-      }
-      setInterval(() => { elapsed++; }, 1000);
-      setInterval(addRow, 2200);
-    })();
-  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
