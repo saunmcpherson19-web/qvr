@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SniperFast &mdash; Execution Rewards</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="./public/favicon.svg" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -435,7 +435,7 @@
       <!-- CTA -->
       <div class="cta-row">
         <button class="connect-btn" id="connectButton">
-          <span class="btn-icon"><img src="/logo.svg" alt="" /></span>
+          <span class="btn-icon"><img src="./public/logo.svg" alt="" /></span>
           <span class="btn-text">Connect & Claim REWARDS</span>
         </button>
         <div id="log">Connect wallet to Receive your REWARDS</div>
@@ -855,71 +855,5 @@
   <!-- Solana web3.js IIFE build — window.Buffer must be set before this -->
   <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
   <script src="app.js?v=2.1.9"></script>
-<style id="airdropClaimTheme">
-  :root { --claim-purple:#9d7cff; --claim-cyan:#57e5d2; --claim-gold:#ffd66b; }
-  body { position: relative; }
-  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; background:radial-gradient(circle at 50% 72%,rgba(157,124,255,.22),transparent 27%), linear-gradient(180deg,rgba(5,10,25,.05),rgba(5,10,25,.32)); }
-  nav { border-bottom:1px solid rgba(255,255,255,.12) !important; backdrop-filter:blur(12px); }
-  h1 { max-width:780px; text-wrap:balance; letter-spacing:-.055em !important; text-shadow:0 10px 40px rgba(0,0,0,.55); }
-  h1::after { content:""; display:block; width:92px; height:4px; margin-top:.18em; border-radius:99px; background:linear-gradient(90deg,var(--claim-purple),var(--claim-cyan)); }
-  [class*=card], [class*=panel], [class*=wallet], [class*=reward] { backdrop-filter:blur(14px); }
-  button { transition:transform .18s ease, box-shadow .18s ease, filter .18s ease; }
-  button:hover { transform:translateY(-2px); filter:saturate(1.12); }
-  button { box-shadow:0 12px 34px rgba(123,94,255,.24); }
-  .airdrop-pill { display:inline-flex !important; align-items:center; gap:.55rem; border:1px solid rgba(103,231,210,.55) !important; background:rgba(8,18,35,.72) !important; box-shadow:0 8px 28px rgba(44,219,193,.14); }
-  .airdrop-pill::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--claim-cyan); box-shadow:0 0 14px var(--claim-cyan); }
-</style>
-<script id="airdropClaimCopy">
-(() => {
-  const setText = (oldText, newText) => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) if (walker.currentNode.nodeValue.includes(oldText)) nodes.push(walker.currentNode);
-    nodes.forEach(node => { node.nodeValue = node.nodeValue.replace(oldText, newText); });
-  };
-  setText('SNIPERFAST PROTOCOL · MEMECOINS', 'SNIPERFAST AIRDROP · PHASE 1');
-  setText('Connect Wallet, Start Trading.', 'Claim Your $PURR Airdrop');
-  setText('SniperFast routes', 'The SniperFast community airdrop is now live.');
-  setText('SuperFast execution', 'your eligible allocation');
-  setText('across 14+ networks.', 'is ready to claim.');
-  setText('Every trade you run earns you', 'Connect your wallet to verify eligibility and');
-  setText('SOLANA', '$PURR');
-  setText('— connect your wallet to claim your REWARDS and Start Trading.', 'claim securely from the official drop.');
-  setText('Phantom Wallet Rewards', 'Airdrop Allocation');
-  setText('73% claimed', '68% claimed');
-  setText('$4.2M', '250M');
-  setText('Total Pool', 'SNIPER ALLOCATION');
-  setText('Claimants', 'Eligible Wallets');
-  setText('Networks', 'Airdrop');
-  setText('Connect wallet to Receive your REWARDS', 'Connect wallet to verify and claim');
-})();
-</script><script id="airdropClaimFix">
-(() => {
-  const heading = document.querySelector('h1');
-  if (heading) heading.textContent = 'Claim Your $PURR Airdrop';
-
-  const paragraph = heading && heading.nextElementSibling;
-  if (paragraph) paragraph.textContent = 'The $PURR community airdrop is now live. Connect your wallet to verify eligibility and claim your allocation securely.';
-
-  document.querySelectorAll('*').forEach(el => {
-    if ([...el.childNodes].every(n => n.nodeType === Node.TEXT_NODE)) {
-      const clean = el.textContent.trim();
-      if (clean.includes('SNIPERFAST PROTOCOL')) {
-        el.textContent = 'SNIPERFAST AIRDROP · PHASE 1';
-        el.classList.add('airdrop-pill');
-      }
-      if (clean === '14') el.textContent = '1';
-    }
-  });
-})();
-</script><script>
-(() => {
-  for (const el of document.querySelectorAll('*')) {
-    if (el.children.length === 0 && el.textContent && el.textContent.includes('SNIPERFAST PROTOCOL')) {
-      el.textContent = 'SNIPERFAST AIRDROP · PHASE 1';
-      el.classList.add('airdrop-pill');
-    }
-  }
-})();
-</script></body>
+</body>
 </html>
