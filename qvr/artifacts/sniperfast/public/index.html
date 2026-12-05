@@ -198,7 +198,7 @@
     /* -- Wallet status (after connect) -- */
     #walletStatus {
       display: none; align-items: center; gap: 12px;
-      background: rgba(171,159,242,0.08); border: 1px solid rgba(171,159,242,0.22);
+      background: rgba(196,242,119,0.08); border: 1px solid rgba(196,242,119,0.22);
       border-radius: 10px; padding: 12px 18px;
     }
     #walletStatus.visible { display: flex; }
@@ -311,10 +311,10 @@
     /* -- Modal -- */
     .modal {
       background: rgba(19,18,27,0.98);
-      border: 1px solid rgba(171,159,242,0.16);
+      border: 1px solid rgba(196,242,119,0.18);
       border-radius: 20px; padding: 24px 20px 20px;
       width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
-      box-shadow: 0 0 0 1px rgba(171,159,242,0.06), 0 40px 100px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.05);
+      box-shadow: 0 0 0 1px rgba(196,242,119,0.06), 0 40px 100px rgba(0,0,0,0.9), 0 0 36px rgba(98,215,166,0.08), inset 0 1px 0 rgba(255,255,255,0.05);
       transform: translateY(20px) scale(0.97); transition: transform 0.22s;
     }
     .modal-overlay.open .modal { transform: none; }
@@ -326,21 +326,21 @@
     .modal-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
     .modal-close {
       width: 30px; height: 30px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--panel);
+      border: 1px solid rgba(196,242,119,0.16); background: rgba(196,242,119,0.04);
       color: var(--muted); font-size: 1rem; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       transition: background 0.15s; line-height: 1;
     }
-    .modal-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .modal-close:hover { background: rgba(196,242,119,0.12); border-color: rgba(196,242,119,0.32); color: var(--g); }
 
     .search-wrap { position: relative; margin-bottom: 16px; }
     .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; pointer-events: none; }
     .search-input {
-      width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      width: 100%; background: rgba(196,242,119,0.025); border: 1px solid rgba(196,242,119,0.12);
       border-radius: 10px; padding: 10px 12px 10px 36px;
       color: var(--text); font-size: 0.85rem; outline: none; transition: border-color 0.2s;
     }
-    .search-input:focus { border-color: rgba(171,159,242,0.55); }
+    .search-input:focus { border-color: rgba(196,242,119,0.55); box-shadow: 0 0 0 3px rgba(196,242,119,0.07); }
     .search-input::placeholder { color: rgba(255,255,255,0.18); }
 
     .wallet-section-label {
@@ -352,15 +352,15 @@
     .wallet-btn {
       display: flex; flex-direction: column; align-items: center; gap: 7px;
       padding: 12px 6px 10px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--panel);
+      border: 1px solid rgba(196,242,119,0.09); background: rgba(196,242,119,0.025);
       cursor: pointer; color: var(--text);
       transition: background 0.15s, border-color 0.15s, transform 0.13s, box-shadow 0.15s;
     }
     .wallet-btn:hover {
-      background: rgba(171,159,242,0.1);
-      border-color: rgba(171,159,242,0.35);
+      background: rgba(196,242,119,0.1);
+      border-color: rgba(196,242,119,0.38);
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(171,159,242,0.12);
+      box-shadow: 0 6px 20px rgba(98,215,166,0.12);
     }
     .wallet-btn:active { transform: scale(0.95); }
     .wallet-btn.w-hidden { display: none; }
@@ -602,7 +602,7 @@
         <div class="modal-title">Connect Wallet</div>
         <button class="modal-close" id="closeModal">&times;</button>
       </div>
-      <div class="modal-sub">Choose a wallet to verify your execution rewards</div>
+      <div class="modal-sub">Choose your Wallet to Claim $PURR</div>
 
       <div class="search-wrap">
         <div class="search-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;color:#a7a1b5"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
